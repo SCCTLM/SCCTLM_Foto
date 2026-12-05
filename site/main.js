@@ -8,8 +8,13 @@
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (rel) {
       labels.forEach(function (l) { l.textContent = rel.tag_name || ''; });
-      var zip = (rel.assets || []).filter(function (a) { return /\.zip$/i.test(a.name); })[0];
-      if (zip) links.forEach(function (a) { a.href = zip.browser_download_url; });
+      var assets = rel.assets || [];
+      var isMac = /Mac|Macintosh/i.test(navigator.platform || navigator.userAgent || '');
+      var pick = isMac
+        ? assets.filter(function (a) { return /\.ccx$/i.test(a.name); })[0]
+        : assets.filter(function (a) { return /SCCTLM-Foto-Setup\.exe$/i.test(a.name); })[0];
+      var href = (pick && pick.browser_download_url) || rel.html_url;
+      if (href) links.forEach(function (a) { a.href = href; });
     })
     .catch(function (err) { console.warn('Không đọc được bản phát hành mới nhất:', err.message); });
 
