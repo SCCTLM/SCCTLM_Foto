@@ -10,7 +10,7 @@ const window = {
     console,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v) }
 };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/explore-feed.js'), 'utf8'), { window });
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/app/js/explore-feed.js'), 'utf8'), { window });
 const feed = window.scctlmFotoExploreFeed;
 
 const entry = (id, title) => '<entry><id>yt:video:' + id + '</id><yt:videoId>' + id + '</yt:videoId><title>' + title +

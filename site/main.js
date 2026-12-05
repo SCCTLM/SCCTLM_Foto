@@ -4,7 +4,7 @@
   var labels = document.querySelectorAll('[data-release-version]');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  fetch('https://api.github.com/repos/hongducdev/SCCTLM_Foto/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+  fetch('https://api.github.com/repos/SCCTLM/SCCTLM_Foto/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (rel) {
       labels.forEach(function (l) { l.textContent = rel.tag_name || ''; });

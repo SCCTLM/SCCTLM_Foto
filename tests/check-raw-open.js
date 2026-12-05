@@ -30,7 +30,7 @@ function load(existingPaths) {
         ColorSpaceType: { SRGB: 'SRGB' },
         DialogModes: { NO: 'NO' }
     };
-    vm.runInNewContext(read('jsx/raw-open.jsx'), context, { filename: 'raw-open.jsx' });
+    vm.runInNewContext(read('src/app/jsx/raw-open.jsx'), context, { filename: 'raw-open.jsx' });
     return { command: context.$._ext_OPENRAW, calls, app, File };
 }
 
@@ -72,8 +72,8 @@ function load(existingPaths) {
     assert.equal(calls[0].file.fsName, 'C:/photos/b.ARW');
 }
 
-assert.match(read('js/panel.js'), /\(WM\|BPP\|BPPRESET\|OPENRAW\|BUGFIX\)/, 'OPENRAW must run without an open document');
-assert.match(read('index.html'), /onClickButton\('OPENRAW'\)/, 'panel needs the RAW button');
-assert.equal(read('jsx/raw-open.jsx').includes('\r'), false, 'repo files are LF');
+assert.match(read('src/app/js/panel.js'), /\(WM\|BPP\|BPPRESET\|OPENRAW\|BUGFIX\)/, 'OPENRAW must run without an open document');
+assert.match(read('src/app/index.html'), /onClickButton\('OPENRAW'\)/, 'panel needs the RAW button');
+assert.equal(read('src/app/jsx/raw-open.jsx').includes('\r'), false, 'repo files are LF');
 
 console.log('raw-open: ok');

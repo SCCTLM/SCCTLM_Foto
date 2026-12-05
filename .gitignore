@@ -41,8 +41,12 @@ package-lock.json
 temp/
 tmp/
 
+# Build output
+dist/
+
 # Signing keys (the release key lives outside the repo; this is a safety net)
 *.pem
+!src/update-pubkey.pem
 *.key
 
 # Adobe CEP / Photoshop artifacts

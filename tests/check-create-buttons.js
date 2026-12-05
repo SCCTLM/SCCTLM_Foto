@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const conflicts = require(path.join(__dirname, '..', 'js', 'shortcut-conflicts.js'));
+const conflicts = require(path.join(__dirname, '..', 'src/app/js', 'shortcut-conflicts.js'));
 const rim = { set: 'Thumbnail action', action: 'YouTube Rim Light' };
 const brush = { set: 'Thumbnail action', action: 'Stroke Brush Path' };
 assert.deepEqual(conflicts.find('F9', rim, [], []), [], 'F9 is free');
@@ -60,7 +60,7 @@ CSInterface.prototype.evalScript = (code, done) => done('false');
 CSInterface.prototype.registerKeyEventsInterest = () => {};
 const context = { window, document, localStorage, CSInterface, console, Promise };
 for (const file of ['shortcut-reserved-keys.js', 'shortcut-conflicts.js', 'shortcut-key-capture.js', 'create-action-buttons.js']) {
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/app/js', file), 'utf8'), context);
 }
 const reply = res => pending.shift()(res);
 const press = (keyCode, extra) => keyListener(Object.assign({ keyCode, key: '', preventDefault() {}, stopPropagation() {} }, extra));

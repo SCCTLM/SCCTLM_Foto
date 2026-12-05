@@ -5,22 +5,22 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
-const html = read('index.html');
-const manifest = read('CSXS/manifest.xml');
+const html = read('src/app/index.html');
+const manifest = read('src/CSXS/manifest.xml');
 assert.match(manifest, /<Menu>SCCTLM_Foto<\/Menu>/);
 assert.match(manifest, /<Size><Height>580<\/Height><Width>300<\/Width><\/Size>/);
-assert.equal((manifest.match(/\.\/img\/icon-large\.png/g) || []).length, 2);
+assert.equal((manifest.match(/\.\/icons\/icon\.png/g) || []).length, 4);
 // The GitHub updater compares release tags with the panel Version; bundle and panel must agree.
 const bundleVersion = /ExtensionBundleVersion="(\d+\.\d+\.\d+)"/.exec(manifest);
-const panelVersion = /<Extension Id="com\.(?:retouchpanel|scctlm\.foto)\.panel" Version="(\d+\.\d+\.\d+)"/.exec(manifest);
+const panelVersion = /<Extension Id="vn\.scctlm\.foto\.panel" Version="(\d+\.\d+\.\d+)"/.exec(manifest);
 assert.ok(bundleVersion && panelVersion && bundleVersion[1] === panelVersion[1], 'manifest versions must match (x.y.z)');
 const names = [...new Set([...html.matchAll(/doa\('([^']+)'\)/g)].map(m => m[1]))];
-const main = read('jsx/main.jsx');
-const skinFiles = fs.readdirSync(path.join(root, 'jsx')).filter(name => /^skin-.*\.jsx$/.test(name));
-const mainAndSkins = main + skinFiles.map(name => read('jsx/' + name)).join('\n');
+const main = read('src/app/jsx/main.jsx');
+const skinFiles = fs.readdirSync(path.join(root, 'src/app/jsx')).filter(name => /^skin-.*\.jsx$/.test(name));
+const mainAndSkins = main + skinFiles.map(name => read('src/app/jsx/' + name)).join('\n');
 const registered = main.slice(main.indexOf('$.scctlmFotoBuildSkinCommands ='));
-const replacements = read('jsx/mhk-replacements.jsx');
-const presetLut = read('jsx/preset-lut.jsx');
+const replacements = read('src/app/jsx/mhk-replacements.jsx');
+const presetLut = read('src/app/jsx/preset-lut.jsx');
 for (const name of names) {
     assert.ok(new RegExp('\\b' + name + ': (\\$\\.scctlmFotoSkinStep\\("[^"]+", )?f\\.' + name + '\\b').test(registered) ||
         new RegExp('\\b' + name + ': function').test(replacements) ||
@@ -43,16 +43,16 @@ assert.match(cleaned, /crs:Exposure2012="\+0\.50"/, 'sanitizing must keep the ac
 assert.match(cleaned, /crs:HasSettings="True"/, 'settings blob must be marked as settings for Camera Raw');
 assert.equal((acrHost.$.scctlmFotoSanitizeAcrXmp(future).match(/crs:HasSettings/g) || []).length, 1,
     'an existing HasSettings flag must not be duplicated');
-const sidecar = acrHost.$.scctlmFotoSanitizeAcrXmp(read('presets/MHK05451.xmp'));
+const sidecar = acrHost.$.scctlmFotoSanitizeAcrXmp(read('src/app/presets/MHK05451.xmp'));
 assert.doesNotMatch(sidecar, /crs:(Temperature|Tint)=/, 'raw-only Kelvin white balance must not reach the filter');
 assert.match(sidecar, /crs:WhiteBalance="Auto"/, 'white balance mode must be kept');
 assert.match(sidecar, /crs:HueAdjustmentOrange="\+12"/, 'colour settings must be kept');
 const relative = acrHost.$.scctlmFotoSanitizeAcrXmp('<x crs:Temperature="+20" crs:Tint="-5" xmlns:crs="c"/>');
 assert.match(relative, /crs:Temperature="\+20" crs:Tint="-5"/, 'filter-range white balance must be kept');
 assert.doesNotMatch(main, /\$\._ext\s*=/, 'main must not overwrite loader error handling');
-for (const entry of fs.readdirSync(path.join(root, 'jsx'), { withFileTypes: true })) {
+for (const entry of fs.readdirSync(path.join(root, 'src/app/jsx'), { withFileTypes: true })) {
     if (!entry.isFile()) continue;
-    const source = read('jsx/' + entry.name);
+    const source = read('src/app/jsx/' + entry.name);
     new vm.Script(source, { filename: entry.name });
     assert.doesNotMatch(source, /typeof\$|new File\(\$\.fileName\)/);
     assert.doesNotMatch(source, /[^\x00-\x7f]/, 'ExtendScript source must remain ASCII');
@@ -60,7 +60,7 @@ for (const entry of fs.readdirSync(path.join(root, 'jsx'), { withFileTypes: true
 // Workflow and Da dialog scripts: a real failure must reach the panel bridge (message/line, silent cancel),
 // not be reported as "no file open". Executes each file's actual wrapper statement.
 for (const file of ['ds', 'se', 'ba', 'ss', 're', 'tc']) {
-    const line = read('jsx/' + file + '.jsx').split('\n').find(l => l.includes('try{app.activeDocument.suspendHistory('));
+    const line = read('src/app/jsx/' + file + '.jsx').split('\n').find(l => l.includes('try{app.activeDocument.suspendHistory('));
     const wrapper = line && [line.slice(line.indexOf('try{app.activeDocument.suspendHistory')).trim()];
     assert.ok(wrapper, file + ' wrapper must exist');
     const notices = [];
@@ -75,14 +75,14 @@ for (const file of ['ds', 'se', 'ba', 'ss', 're', 'tc']) {
 }
 // Every Da dialog script must refuse non-RGB documents before opening its dialog.
 for (const file of ['ss', 're', 'tc']) {
-    assert.match(read('jsx/' + file + '.jsx'), /mode!==DocumentMode\.RGB/, file + ' must guard RGB mode');
+    assert.match(read('src/app/jsx/' + file + '.jsx'), /mode!==DocumentMode\.RGB/, file + ' must guard RGB mode');
 }
 // Local smoother (clean-room rewrite of LS): registers LS, guards RGB, runs as one history step.
-assert.match(read('jsx/local-smoother.jsx'), /\$\._ext_LS\s*=\s*\{[\s\S]*DocumentMode\.RGB[\s\S]*suspendHistory/, 'LS registers, guards RGB and runs as one history step');
+assert.match(read('src/app/jsx/local-smoother.jsx'), /\$\._ext_LS\s*=\s*\{[\s\S]*DocumentMode\.RGB[\s\S]*suspendHistory/, 'LS registers, guards RGB and runs as one history step');
 // Teeth whitening (clean-room rewrite): registers WT, does nothing outside RGB, runs as one history step.
-assert.match(read('jsx/white-teeth.jsx'), /\$\._ext_WT\s*=\s*\{[\s\S]*DocumentMode\.RGB[\s\S]*suspendHistory/, 'WT registers, guards RGB and runs as one history step');
+assert.match(read('src/app/jsx/white-teeth.jsx'), /\$\._ext_WT\s*=\s*\{[\s\S]*DocumentMode\.RGB[\s\S]*suspendHistory/, 'WT registers, guards RGB and runs as one history step');
 // Dodge & Burn (clean-room rewrite): registers DB, one history step, RGB-only guard.
-assert.match(read('jsx/dodge-burn.jsx'), /\$\._ext_DB\s*=\s*\{[\s\S]*DocumentMode\.RGB[\s\S]*suspendHistory/, 'DB registers, guards RGB and runs as one history step');
+assert.match(read('src/app/jsx/dodge-burn.jsx'), /\$\._ext_DB\s*=\s*\{[\s\S]*DocumentMode\.RGB[\s\S]*suspendHistory/, 'DB registers, guards RGB and runs as one history step');
 // Clear History wiped the user's undo stack (was the tail of MBPF).
 assert.doesNotMatch(mainAndSkins, /clearEvent/, 'no command may clear the document history');
 // Da commands without a dialog: run the real $.scctlmFotoSkinStep from main.jsx against a stub host.
@@ -101,12 +101,12 @@ skinDoc.mode = 'CMYK';
 assert.throws(() => skinHost.$.scctlmFotoSkinStep('SCCTLM_Foto test', () => { skinRan++; })(), /SCCTLM_NOT_RGB:CMYK/,
     'non-RGB must not run and must hand the panel a mode it can explain');
 assert.deepEqual([skinRan, skinNotices.length], [1, 0], 'non-RGB must not open a native alert (it blocks the script)');
-assert.match(read('jsx/tone-group.jsx'),/\$\._ext_BTNPFSD2\s*=\s*\{[\s\S]*suspendHistory/, 'Mau tong registers BTNPFSD2 and runs as one history step');
+assert.match(read('src/app/jsx/tone-group.jsx'),/\$\._ext_BTNPFSD2\s*=\s*\{[\s\S]*suspendHistory/, 'Mau tong registers BTNPFSD2 and runs as one history step');
 // Every skin command lives in its own skin-*.jsx and registers itself; the table is built from that registry.
 const skinNames = ['DKACR', 'FSJH', 'GGXS', 'JMXS', 'MBPF', 'TJSH', 'TJYY', 'ZCZQ'];
 const registeredBy = {};
 for (const name of skinFiles) {
-    const source = read('jsx/' + name);
+    const source = read('src/app/jsx/' + name);
     for (const m of source.matchAll(/\$\.scctlmFotoSkinFns\.([A-Z]+) = ([A-Z]+);/g)) {
         assert.equal(m[1], m[2], name + ' must register its own function');
         assert.match(source, new RegExp('^function ' + m[1] + '\\(\\) \\{', 'm'), name + ' must declare ' + m[1]);
@@ -135,17 +135,17 @@ assert.deepEqual([...built.scctlmFotoLoadErrors].sort(), ['skin command not regi
 for (const name of ['DnB_Brush.tpl', 'DS4_Soft_Brush.tpl', 'dsPickColor.png',
     'dsSelection.png', 'dsTransform.png', 'eyesSelection.png', 'localSmoother.png',
     'maskSamplers.png', 'removerDialog.png', 'removerSelection.png']) {
-    assert.ok(fs.statSync(path.join(root, 'jsx/pj', name)).size > 0);
+    assert.ok(fs.statSync(path.join(root, 'src/app/jsx/pj', name)).size > 0);
 }
 for (const [name, expected] of [['DnB_Brush.tpl', 'DR7 Dodge & Burn'], ['DS4_Soft_Brush.tpl', 'DR7 Soft Brush']]) {
-    const binary = fs.readFileSync(path.join(root, 'jsx/pj', name));
+    const binary = fs.readFileSync(path.join(root, 'src/app/jsx/pj', name));
     assert.ok(binary.swap16().toString('utf16le').includes(expected), 'preset name must match script');
 }
 for (const name of ['CGYSB', 'MLXG', 'mcwl', 'sfb']) {
-    assert.match(read('jsx/mhk-replacements.jsx'), new RegExp('\\b' + name + ': function'));
+    assert.match(read('src/app/jsx/mhk-replacements.jsx'), new RegExp('\\b' + name + ': function'));
 }
 // Catch incomplete/wrong native exports, and validate each generated RGB tile record.
-const pat = fs.readFileSync(path.join(root,'jsx/pj/mhk-patterns.pat'));
+const pat = fs.readFileSync(path.join(root,'src/app/jsx/pj/mhk-patterns.pat'));
 assert.equal(pat.toString('ascii',0,4),'8BPT');
 assert.equal(pat.readUInt32BE(6),8);
 let offset = 10;
@@ -178,16 +178,16 @@ panel.CSInterface = function () {
     this.getSystemPath = () => 'D:/SCCTLM_Foto';
     this.evalScript = (code, callback) => calls.push({ code, callback });
 };
-vm.runInNewContext(read('js/color-mode-guard.js'), panel);
-vm.runInNewContext(read('js/error-messages.js'), panel);
-vm.runInNewContext(read('js/panel.js'), panel);
+vm.runInNewContext(read('src/app/js/color-mode-guard.js'), panel);
+vm.runInNewContext(read('src/app/js/error-messages.js'), panel);
+vm.runInNewContext(read('src/app/js/panel.js'), panel);
 panel.doa('GGXS');
 assert.equal(calls.length, 1, 'must wait for loader callback');
 calls[0].callback('SCCTLM_READY');
 // The ScriptUI crash workaround must run once the core is ready, not from body onload (always too early).
 assert.equal(calls.length, 2, 'ready must dispatch the BUGFIX workaround');
 assert.match(calls[1].code, /\$\._ext_BUGFIX\.run/);
-assert.doesNotMatch(read('index.html'), /onClickButton\('BUGFIX'\)/, 'BUGFIX must not fire before the loader is ready');
+assert.doesNotMatch(read('src/app/index.html'), /onClickButton\('BUGFIX'\)/, 'BUGFIX must not fire before the loader is ready');
 calls.pop().callback('SCCTLM_OK');
 let ran = 0;
 const host = { app: { documents: [{}], activeDocument: { mode: 'RGB' }, displayDialogs: 1, preferences: { rulerUnits: 2 } },
@@ -275,7 +275,7 @@ const atnHost = {
     app: { documents: [], displayDialogs: 1, preferences: { rulerUnits: 2 }, load: file => atnHost.loaded.push(file.name) },
     loaded: [], asked: [], played: [],
     $: {
-        scctlmFotoBase: root,
+        scctlmFotoBase: path.join(root, 'src', 'app'),
         scctlmFotoShortcutSetup: { exists: (set, action) => { atnHost.asked.push([set, action]); return action === null ? atnHost.setPresent : atnHost.actionPresent; } }
     },
     ActionReference: function () { this.names = {}; this.putName = (cls, name) => { this.names[cls] = name; }; },
@@ -293,7 +293,7 @@ const atnHost = {
         this.close = () => { data = null; };
     }
 };
-vm.runInNewContext(read('jsx/action-set-import.jsx'), atnHost);
+vm.runInNewContext(read('src/app/jsx/action-set-import.jsx'), atnHost);
 atnHost.setPresent = false; atnHost.actionPresent = false;
 assert.equal(vm.runInNewContext(calls[sent].code, atnHost), 'SCCTLM_OK', 'ensure must work without an open document');
 assert.deepEqual(atnHost.asked, [['Thumbnail action', 'Stroke Brush Path'], ['Thumbnail action', null], ['Thumbnail action', null]],
@@ -362,7 +362,7 @@ assert.throws(() => vm.runInNewContext('$.scctlmFotoImportBundledAtn("../x.atn")
         app: { load: () => {} },
         $: {}
     };
-    vm.runInNewContext(read('jsx/action-shortcut-setup.jsx'), setHost);
+    vm.runInNewContext(read('src/app/jsx/action-shortcut-setup.jsx'), setHost);
     const setup = setHost.$.scctlmFotoShortcutSetup;
     assert.equal(setup.SET_NAME, 'SCCTLM_Foto');
     assert.equal(setup.listActions(), 'Default Actions	Gradient Map', 'both play-wrapper sets stay out of the picker');
@@ -372,7 +372,7 @@ assert.throws(() => vm.runInNewContext('$.scctlmFotoImportBundledAtn("../x.atn")
 }
 // Keys for bundled actions go onto a reloaded copy of the bundled set; other actions still get a play wrapper.
 {
-    const atnPath = path.join(root, 'presets', 'Thumbnail_action.atn');
+    const atnPath = path.join(root, 'src/app/presets', 'Thumbnail_action.atn');
     const original = fs.readFileSync(atnPath);
     const sets = { 'Thumbnail action': ['Stroke Brush Path', 'YouTube Rim Light'], 'SCCTLM_Foto': ['▶ YouTube Rim Light (Thumbnail action)'], 'Default Actions': ['Gradient Map'] };
     const deleted = [], written = [], loaded = [];
@@ -404,8 +404,8 @@ assert.throws(() => vm.runInNewContext('$.scctlmFotoImportBundledAtn("../x.atn")
         $: { scctlmFotoBase: root }
     };
     host.File.prototype = FileMock.prototype;
-    vm.runInNewContext(read('jsx/action-shortcut-setup.jsx'), host);
-    vm.runInNewContext(read('jsx/action-set-import.jsx'), host);
+    vm.runInNewContext(read('src/app/jsx/action-shortcut-setup.jsx'), host);
+    vm.runInNewContext(read('src/app/jsx/action-set-import.jsx'), host);
     const setup = host.$.scctlmFotoShortcutSetup;
     assert.equal(setup.hasBundledWrapper(), true, 'an old wrapper for a bundled action must be detected');
     assert.equal(setup.install('F5\tThumbnail action\tYouTube Rim Light\nShift+F3\tDefault Actions\tGradient Map'), 2);

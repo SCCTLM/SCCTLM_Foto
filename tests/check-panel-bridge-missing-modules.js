@@ -17,7 +17,7 @@ panel.CSInterface = function () {
     this.getSystemPath = () => 'D:/SCCTLM_Foto';
     this.evalScript = (code, callback) => calls.push({ code, callback });
 };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/panel.js'), 'utf8'), panel);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/app/js/panel.js'), 'utf8'), panel);
 
 assert.equal(panel.scctlmFotoErrors, undefined, 'helpers are deliberately not loaded in this test');
 calls[0].callback('SCCTLM_READY');

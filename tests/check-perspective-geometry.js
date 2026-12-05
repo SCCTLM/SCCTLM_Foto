@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const window = {};
 const context = vm.createContext({ window });
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/perspective-geometry.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js/perspective-geometry.js'), 'utf8'), context);
 const P = window.scctlmFotoPerspective;
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, (msg || 'near') + ': ' + a + ' vs ' + b);

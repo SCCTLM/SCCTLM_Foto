@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const window = {};
 const context = vm.createContext({ window });
 for (const file of ['artboard-facebook-album-presets.js', 'artboard-layout.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', file), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js', file), 'utf8'), context);
 }
 const ab = window.scctlmFotoArtboard;
 // Objects built inside the vm context have another Object prototype; compare plain copies

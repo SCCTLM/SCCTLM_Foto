@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const window = {};
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/diagnostics-report.js'), 'utf8'), vm.createContext({ window }));
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js/diagnostics-report.js'), 'utf8'), vm.createContext({ window }));
 const diag = window.scctlmFotoDiagnostics;
 
 // CORE_CODE must be valid JavaScript (it is evaluated by ExtendScript, which is ES3)
@@ -60,11 +60,11 @@ assert.ok(many.length < 8000, `report stays small (${many.length})`);
 assert.match(many, /và 30 lỗi nữa/);
 
 // The panel wires it up: scripts load before panel.js, and the footer button exists
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../src/app/index.html'), 'utf8');
 const at = (name) => html.indexOf(`./js/${name}.js`);
 for (const name of ['color-mode-guard', 'error-messages', 'diagnostics-report', 'diagnostics-controls']) {
     assert.ok(at(name) > 0 && at(name) < at('panel'), `${name}.js must load before panel.js`);
-    assert.ok(fs.existsSync(path.join(__dirname, `../js/${name}.js`)));
+    assert.ok(fs.existsSync(path.join(__dirname, `../src/app/js/${name}.js`)));
 }
 assert.ok(at('dialog') < at('diagnostics-controls'), 'the shared dialog loads first');
 assert.match(html, /<footer class="panel-footer">[\s\S]*onclick="scctlmFotoOpenDiagnostics\(\)"[\s\S]*Chẩn đoán/);

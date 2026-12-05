@@ -36,7 +36,7 @@ function setup(options) {
         Units: { PIXELS: 'px' }, DialogModes: { NO: 'NO' }, PointKind: { CORNERPOINT: 'corner' }, ShapeOperation: { SHAPEADD: 'add' },
         ColorBlendMode: { NORMAL: 'normal' }, ElementPlacement: { INSIDE: 'inside' }, ChannelType: { SELECTEDAREA: 'selected' }
     });
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../jsx/perspective-draw.jsx'), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/jsx/perspective-draw.jsx'), 'utf8'), context);
     return { PD: context.$._ext_PERSPECTIVE, doc, app, log, context };
 }
 

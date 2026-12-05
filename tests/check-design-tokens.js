@@ -8,9 +8,9 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const html = read('index.html');
-const layout = read('css/layout.css');
-const flowCss = read('css/button-flow.css');
+const html = read('src/app/index.html');
+const layout = read('src/app/css/layout.css');
+const flowCss = read('src/app/css/button-flow.css');
 
 // Tokens
 const token = (name) => (layout.match(new RegExp('--' + name + ':\\s*([^;]+);')) || [])[1];
@@ -26,8 +26,8 @@ for (const [name, value] of Object.entries({ 'h-sm': '20px', 'h-md': '26px', 'h-
 }
 
 // Segoe UI on Windows has no 500 weight
-for (const file of fs.readdirSync(path.join(root, 'css')).filter((f) => f.endsWith('.css'))) {
-    assert.doesNotMatch(read('css/' + file), /font(-weight)?:\s*500\b/, file + ' uses font weight 500');
+for (const file of fs.readdirSync(path.join(root, 'src/app/css')).filter((f) => f.endsWith('.css'))) {
+    assert.doesNotMatch(read('src/app/css/' + file), /font(-weight)?:\s*500\b/, file + ' uses font weight 500');
 }
 
 // Every keyframe animation can be switched off
@@ -45,7 +45,7 @@ order('js/button-flow.js', 'js/panel.js', 'button-flow.js before panel.js');
 const tabs = [...html.matchAll(/<button class="tab-button[^"]*" role="tab" data-tab="([a-z]+)" data-color="(#[0-9a-f]{6})"[^>]*>[\s\S]*?<span class="tab-label">[^<]+<\/span><\/button>/g)];
 assert.deepEqual(tabs.map((m) => m[1]), ['retouch', 'artboard', 'perspective', 'frame', 'explore'], 'tab markup');
 const motionWindow = {};
-vm.runInContext(read('js/tab-motion.js'), vm.createContext({ window: motionWindow }));
+vm.runInContext(read('src/app/js/tab-motion.js'), vm.createContext({ window: motionWindow }));
 for (const [, tab, color] of tabs) {
     assert.ok(motionWindow.scctlmFotoTabMotion.icons[tab], 'icon for ' + tab);
     assert.match(layout, new RegExp('data-tab="' + tab + '"\\] \\{ --tc-on: ' + color + '; \\}'), 'fallback colour for ' + tab);
@@ -93,7 +93,7 @@ function makeEnv() {
         setTimeout: (fn, ms) => { const t = { at: now + (ms || 0), fn }; timers.push(t); return t; },
         clearTimeout: (t) => { timers = timers.filter((x) => x !== t); }
     };
-    vm.runInContext(read('js/button-flow.js'), vm.createContext(context));
+    vm.runInContext(read('src/app/js/button-flow.js'), vm.createContext(context));
     const advance = (ms) => {
         const until = now + ms;
         for (;;) {
@@ -236,7 +236,7 @@ assert.match(html, /<div class="panel-toast" hidden>[\s\S]*?<div class="panel-st
         setTimeout: (fn, ms) => { const t = { at: now + (ms || 0), fn }; timers.push(t); return t; },
         clearTimeout: (t) => { timers = timers.filter((x) => x !== t); }
     };
-    vm.runInContext(read('js/panel.js'), vm.createContext(panelCtx));
+    vm.runInContext(read('src/app/js/panel.js'), vm.createContext(panelCtx));
     const flushTimers = (ms) => {
         const until = now + ms;
         while (timers.length) {
@@ -282,12 +282,12 @@ assert.equal(token('select'), '#e4e4e2', '--select stays neutral #e4e4e2 like SC
 for (const id of ['ab2-card', 'ab2-stage', 'ab2-cats', 'ab2-chips', 'ab2-bgs', 'ab2-doc', 'ab2-create']) {
     assert.ok(html.includes('id="' + id + '"'), 'Artboard v2 has #' + id);
 }
-for (const file of fs.readdirSync(path.join(root, 'css')).filter((f) => f.endsWith('.css'))) {
-    const css = read('css/' + file).replace(/--font-ui:[^;]+;/g, '');
+for (const file of fs.readdirSync(path.join(root, 'src/app/css')).filter((f) => f.endsWith('.css'))) {
+    const css = read('src/app/css/' + file).replace(/--font-ui:[^;]+;/g, '');
     assert.doesNotMatch(css, /"Segoe UI",\s*Tahoma,\s*sans-serif/, file + ' still hardcodes Segoe UI stack');
 }
-assert.match(read('css/color-presets.css'), /\.cp-mix-apply\s*\{[\s\S]*?height:\s*var\(--h-lg\)/, 'cp-mix-apply uses --h-lg');
-assert.match(read('css/color-presets.css'), /\.cp-list::-webkit-scrollbar\s*\{\s*width:\s*4px;/, 'cp-list scrollbar is 4px');
-assert.match(read('css/explore.css'), /\.explore\s+\.explore-red\s*\{[\s\S]*?height:\s*var\(--h-lg\)/, 'explore-red uses --h-lg');
+assert.match(read('src/app/css/color-presets.css'), /\.cp-mix-apply\s*\{[\s\S]*?height:\s*var\(--h-lg\)/, 'cp-mix-apply uses --h-lg');
+assert.match(read('src/app/css/color-presets.css'), /\.cp-list::-webkit-scrollbar\s*\{\s*width:\s*4px;/, 'cp-list scrollbar is 4px');
+assert.match(read('src/app/css/explore.css'), /\.explore\s+\.explore-red\s*\{[\s\S]*?height:\s*var\(--h-lg\)/, 'explore-red uses --h-lg');
 assert.match(layout, /\.scctlm-foto-dialog-actions button\.is-primary\s*\{[\s\S]*?background:\s*var\(--commit\)/, 'dialog primary button uses --commit');
-assert.match(read('js/tab-switcher.js'), /document\.body\.setAttribute\('data-tab'/, 'tab-switcher syncs body[data-tab]');
+assert.match(read('src/app/js/tab-switcher.js'), /document\.body\.setAttribute\('data-tab'/, 'tab-switcher syncs body[data-tab]');

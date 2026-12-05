@@ -1,51 +1,83 @@
 name: release
 
-# Push a tag like v0.1.8 (after bumping CSXS/manifest.xml and docs/project-changelog.md) to publish the release.
-# The in-panel updater reads release-manifest.json (signed offline with scripts/release-sign.js) from raw files at the tag,
-# so it never touches the attached zip. The zip is for manual installs and makes GitHub count downloads per release.
+# Build & Release only (runs exclusively on v* tags to conserve GitHub Free Actions minutes).
+# Run `npm test` locally before tagging and pushing.
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  windows-installer:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check tag matches manifest version
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          manifest=$(grep -oP 'ExtensionBundleVersion="\K[^"]+' CSXS/manifest.xml)
-          extension=$(grep -oP '<Extension [^>]*Version="\K[^"]+' CSXS/manifest.xml)
-          if [ "$version" != "$manifest" ] || [ "$version" != "$extension" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match manifest (bundle $manifest, extension $extension)"
-            exit 1
-          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify signed release manifest
-        run: node scripts/release-verify.js
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
+          node scripts/package-app.mjs $v
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            $env:PATH += ';C:\Program Files (x86)\Inno Setup 6'
+          }
+          iscc /DAppVersion=$env:VERSION /DSourceDir="$PWD\dist\ext" installer\windows\setup.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/SCCTLM-Foto-Setup.exe
+
+  release:
+    needs: [windows-installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require update public key
+        run: test -f src/update-pubkey.pem || { echo "src/update-pubkey.pem is missing"; exit 1; }
+      - name: Package with tag version
+        run: node scripts/package-app.mjs "${GITHUB_REF_NAME#v}"
+      - name: Sign update zip
+        env:
+          FOTO_SIGNING_KEY: ${{ secrets.FOTO_SIGNING_KEY }}
+        run: |
+          test -n "$FOTO_SIGNING_KEY" || { echo "FOTO_SIGNING_KEY secret is not set"; exit 1; }
+          node scripts/sign-release.mjs "dist/app-${GITHUB_REF_NAME}.zip"
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: dist
       - name: Extract changelog section
         run: |
           version="${GITHUB_REF_NAME#v}"
-          awk -v v="## v$version " 'index($0, v) == 1 { on = 1; next } on && /^## / { exit } on' docs/project-changelog.md > notes.md
+          awk -v v="## v$version " 'index($0, v) == 1 { on = 1; next } on && /^## / { exit } on' docs/project-changelog.md > notes.md || true
           if ! grep -q '[^[:space:]]' notes.md; then
-            echo "::error::no 'v$version' section in docs/project-changelog.md"
-            exit 1
+            echo "SCCTLM_Foto $GITHUB_REF_NAME" > notes.md
           fi
-          cat notes.md
-      - name: Build install zip
-        run: git archive --format=zip --prefix=SCCTLM_Foto/ -o "SCCTLM_Foto-${GITHUB_REF_NAME}.zip" "$GITHUB_REF_NAME"
-      - name: Create release
+      - name: Publish release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "SCCTLM_Foto-${GITHUB_REF_NAME}.zip" --clobber
+            gh release upload "$GITHUB_REF_NAME" \
+              "dist/app-${GITHUB_REF_NAME}.zip" "dist/app-${GITHUB_REF_NAME}.zip.sha256" "dist/app-${GITHUB_REF_NAME}.zip.sig" \
+              dist/foto-extension.zip dist/foto-extension.zip.sha256 dist/SCCTLM-Foto-Setup.exe installer/macos/install-mac.sh \
+              --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "SCCTLM_Foto-${GITHUB_REF_NAME}.zip" --verify-tag --title "SCCTLM_Foto ${GITHUB_REF_NAME#v}" --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "SCCTLM_Foto $GITHUB_REF_NAME" --notes-file notes.md \
+              "dist/app-${GITHUB_REF_NAME}.zip" "dist/app-${GITHUB_REF_NAME}.zip.sha256" "dist/app-${GITHUB_REF_NAME}.zip.sig" \
+              dist/foto-extension.zip dist/foto-extension.zip.sha256 dist/SCCTLM-Foto-Setup.exe installer/macos/install-mac.sh
           fi

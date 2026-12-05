@@ -45,7 +45,7 @@
         }],
         [/Missing command/i, function (t, c) {
             return pack('Plugin thiếu thành phần', 'Không tìm thấy lệnh ' + what(c) + ' trong lõi plugin, có thể bản cài bị thiếu file.',
-                'Bấm nút ↻ để nạp lại. Nếu vẫn lỗi, cài lại bằng install\\Cai-dat-SCCTLM_Foto.bat.');
+                'Bấm nút ↻ để nạp lại. Nếu vẫn lỗi, cài lại bằng bộ cài SCCTLM_Foto.');
         }],
         [/SCCTLM_NOT_READY/, function () {
             return pack('Plugin chưa sẵn sàng', 'Lõi của plugin chưa nạp xong nên chưa chạy được lệnh.', 'Bấm nút ↻ hoặc đóng rồi mở lại panel.');
@@ -68,7 +68,7 @@
         }],
         [/File not found|Missing (bundled|colour|mhk)|Cannot (open|write)|file is empty/i, function () {
             return pack('Plugin thiếu file', 'Plugin thiếu hoặc không đọc được một file đi kèm (preset, màu hoặc hoa văn).',
-                'Cài lại bằng install\\Cai-dat-SCCTLM_Foto.bat, hoặc bấm nút ⤓ để cập nhật lại các file.');
+                'Cài lại bằng bộ cài SCCTLM_Foto, hoặc bấm nút ⤓ để cập nhật lại các file.');
         }],
         [/no such element|does not exist|doesn't exist|target layer|no active|no selection|selection is empty|invalid (layer|target)|not found/i, function (t, c) {
             return pack('Chưa chọn đúng lớp hoặc vùng', 'Không tìm thấy lớp hoặc vùng chọn mà ' + what(c) + ' cần.',
@@ -97,11 +97,11 @@
         }],
         [/Không (ghi|tạo|xoá|chuyển|đọc lại|đọc) được|file tạm/i, function () {
             return pack('Không ghi được file của plugin', 'Plugin không ghi hoặc chuyển được một file cần thiết.',
-                'Đóng Photoshop, mở lại rồi thử lại. Nếu vẫn lỗi, cài lại bằng install\\Cai-dat-SCCTLM_Foto.bat.');
+                'Đóng Photoshop, mở lại rồi thử lại. Nếu vẫn lỗi, cài lại bằng bộ cài SCCTLM_Foto.');
         }],
         [/\.jsx|did not define|not registered/i, function () {
             return pack('Plugin khởi động chưa đủ', 'Một số thành phần của plugin không nạp được nên có nút có thể không chạy.',
-                'Bấm nút ↻ để nạp lại. Nếu vẫn lỗi, cài lại bằng install\\Cai-dat-SCCTLM_Foto.bat.');
+                'Bấm nút ↻ để nạp lại. Nếu vẫn lỗi, cài lại bằng bộ cài SCCTLM_Foto.');
         }, 'load']
     ];
 

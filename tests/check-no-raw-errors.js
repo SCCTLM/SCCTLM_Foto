@@ -62,7 +62,7 @@ function sources(dir, ext) {
 }
 
 const violations = [];
-for (const file of [...sources('js', '.js'), ...sources('jsx', '.jsx')]) {
+for (const file of [...sources('src/app/js', '.js'), ...sources('src/app/jsx', '.jsx')]) {
     fs.readFileSync(path.join(root, file), 'utf8').split('\n').forEach((line, index) => {
         const code = line.trim();
         if (code.length > MAX_LINE || /^(\/\/|\*|\/\*)/.test(code)) return;

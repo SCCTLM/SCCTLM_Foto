@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const window = {};
 const context = vm.createContext({ window });
 for (const file of ['wm-vars.js', 'wm-layout.js', 'wm-templates-data.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', file), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js', file), 'utf8'), context);
 }
 const reference = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/wm-reference.json'), 'utf8'));
 const layout = window.scctlmFotoWmLayout, vars = window.scctlmFotoWmVars;

@@ -20,9 +20,9 @@ panel.CSInterface = function () {
     this.getSystemPath = () => 'D:/SCCTLM_Foto';
     this.evalScript = (code, callback) => calls.push({ code, callback });
 };
-vm.runInNewContext(read('js/color-mode-guard.js'), panel);
-vm.runInNewContext(read('js/error-messages.js'), panel);
-vm.runInNewContext(read('js/panel.js'), panel);
+vm.runInNewContext(read('src/app/js/color-mode-guard.js'), panel);
+vm.runInNewContext(read('src/app/js/error-messages.js'), panel);
+vm.runInNewContext(read('src/app/js/panel.js'), panel);
 panel.onClickButton('DB');
 calls.shift().callback('SCCTLM_READY');
 calls.shift().callback('SCCTLM_OK');           // BUGFIX workaround dispatched when the core is ready
@@ -98,12 +98,12 @@ assert.equal(empty.title, 'Chưa có kết quả để so sánh');
 assert.doesNotMatch(empty.message + empty.action, /SCCTLM_/);
 
 // The panel offers the button, and the ExtendScript module exposes what the bridge calls
-assert.match(read('index.html'), /onclick="onClickButton\('BEFOREAFTER'\)"/);
-const source = read('jsx/before-after.jsx');
+assert.match(read('src/app/index.html'), /onclick="onClickButton\('BEFOREAFTER'\)"/);
+const source = read('src/app/jsx/before-after.jsx');
 const sandbox = { $: {}, charIDToTypeID: () => 0, stringIDToTypeID: () => 0 };
 vm.runInNewContext(source, sandbox);
 for (const fn of ['before', 'after', 'ensureShown', 'ensureShownAll', 'run', 'toggle', 'stateName']) assert.equal(typeof sandbox.$._ext_BEFOREAFTER[fn], 'function', fn);
-assert.doesNotMatch(read('js/color-mode-guard.js'), /BEFOREAFTER/, 'the toggle creates no layers and needs no RGB check');
+assert.doesNotMatch(read('src/app/js/color-mode-guard.js'), /BEFOREAFTER/, 'the toggle creates no layers and needs no RGB check');
 
 // The button shows when the panel layers are hidden, from what Photoshop reports
 {
@@ -113,7 +113,7 @@ assert.doesNotMatch(read('js/color-mode-guard.js'), /BEFOREAFTER/, 'the toggle c
     const sent = [];
     const ui = { setTimeout: () => 0, document: { querySelector: () => btn }, CSInterface: function () { this.evalScript = (code, cb) => { sent.push(code); cb(sent.reply); }; } };
     ui.window = ui;
-    vm.runInNewContext(read('js/before-after-state.js'), ui);
+    vm.runInNewContext(read('src/app/js/before-after-state.js'), ui);
     sent.reply = 'hidden';
     ui.scctlmFotoRefreshBeforeAfter();
     assert.match(sent[0], /stateName[(][)]/);
@@ -142,7 +142,7 @@ assert.doesNotMatch(read('js/color-mode-guard.js'), /BEFOREAFTER/, 'the toggle c
         }
     };
     ui.window = ui;
-    vm.runInNewContext(read('js/before-after-state.js'), ui);
+    vm.runInNewContext(read('src/app/js/before-after-state.js'), ui);
     assert.equal(typeof listeners.documentAfterActivate, 'function', 'listens for document switches');
     assert.equal(typeof listeners['com.adobe.PhotoshopJSONCallback' + 'com.scctlm.foto.panel'], 'function', 'listens for registered events');
     assert.equal(dispatched.length, 1);
@@ -163,7 +163,7 @@ assert.doesNotMatch(read('js/color-mode-guard.js'), /BEFOREAFTER/, 'the toggle c
     timers.shift()();
     assert.equal(sent.length, 1, 'no read while a panel command runs; it refreshes when it finishes');
 }
-assert.match(read('index.html'), /before-after-state[.]js/, 'the state module must be loaded by the panel');
-assert.match(read('js/panel.js'), /scctlmFotoRefreshBeforeAfter/, 'the bridge refreshes the button after each command');
+assert.match(read('src/app/index.html'), /before-after-state[.]js/, 'the state module must be loaded by the panel');
+assert.match(read('src/app/js/panel.js'), /scctlmFotoRefreshBeforeAfter/, 'the bridge refreshes the button after each command');
 
 console.log('check-before-after: OK');

@@ -7,7 +7,7 @@ global.localStorage = {
     getItem: k => (k in store ? store[k] : null),
     setItem: (k, v) => { store[k] = String(v); }
 };
-const reserved = require(path.join(__dirname, '..', 'js', 'shortcut-reserved-keys.js'));
+const reserved = require(path.join(__dirname, '..', 'src/app/js', 'shortcut-reserved-keys.js'));
 
 assert.deepEqual(reserved.clean(['F4', 'F4', 'Shift+F7', 'F1', 'F13', 'Alt+F4', 7, null, 'Ctrl+Shift+F12']), ['F4', 'Shift+F7', 'Ctrl+Shift+F12'],
     'keep only valid, unique F2-F12 keys');

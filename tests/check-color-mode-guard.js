@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const window = {};
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/color-mode-guard.js'), 'utf8'), vm.createContext({ window }));
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js/color-mode-guard.js'), 'utf8'), vm.createContext({ window }));
 const guard = window.scctlmFotoColorMode;
 
 for (const name of ['ZCZQ', 'GGXS', 'JMXS', 'TJSH', 'TJYY', 'MBPF', 'FSJH', 'DKACR']) assert.ok(guard.needsRgb('doa', name), `doa ${name} needs RGB`);

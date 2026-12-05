@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0" ExtensionBundleId="vn.scctlm.foto" ExtensionBundleVersion="0.4.0" ExtensionBundleName="SCCTLM_Foto"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <ExtensionList>
+        <Extension Id="vn.scctlm.foto.panel" Version="0.4.0" />
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <Host Name="PHXS" Version="[14.0,99.9]" />
+            <Host Name="PHSP" Version="[14.0,99.9]" />
+        </HostList>
+        <LocaleList>
+            <Locale Code="All" />
+        </LocaleList>
+        <RequiredRuntimeList>
+            <RequiredRuntime Name="CSXS" Version="9.0" />
+        </RequiredRuntimeList>
+    </ExecutionEnvironment>
+    <DispatchInfoList>
+        <Extension Id="vn.scctlm.foto.panel">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./loader.html</MainPath>
+                    <CEFCommandLine>
+                        <Parameter>--enable-nodejs</Parameter>
+                        <Parameter>--mixed-context</Parameter>
+                    </CEFCommandLine>
+                    <!-- Không khai báo ScriptPath: lõi ExtendScript do app/js/panel.js nạp
+                         với đường dẫn thư mục app/. Tránh lỗi IOError từ $.fileName của CEP. -->
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>true</AutoVisible>
+                </Lifecycle>
+                <UI>
+                    <Type>Panel</Type>
+                    <Menu>SCCTLM_Foto</Menu>
+                    <Geometry>
+                        <Size><Height>580</Height><Width>300</Width></Size>
+                        <MaxSize><Height>2000</Height><Width>600</Width></MaxSize>
+                        <MinSize><Height>300</Height><Width>300</Width></MinSize>
+                    </Geometry>
+                    <Icons>
+                        <Icon Type="Normal">./icons/icon.png</Icon>
+                        <Icon Type="RollOver">./icons/icon.png</Icon>
+                        <Icon Type="DarkNormal">./icons/icon.png</Icon>
+                        <Icon Type="DarkRollOver">./icons/icon.png</Icon>
+                    </Icons>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+    <Author>SCCTLM</Author>
+    <Abstract>SCCTLM_Foto - panel retouch cho Photoshop.</Abstract>
+</ExtensionManifest>

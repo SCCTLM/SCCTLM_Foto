@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0 — Cấu trúc extension mới, bộ cài SCCTLM-Foto-Setup.exe & install-mac.sh, tự cập nhật có rollback
+
+- **Cấu trúc mới đồng bộ `SCCTLM_Vector`:** tách riêng lớp shell cố định (`src/CSXS/manifest.xml`, `src/loader.html`, `src/loader.js`, `src/loader-core.js`, `src/update-pubkey.pem`) và thư mục ứng dụng cập nhật được (`src/app/`). Đổi Extension Bundle ID sang `vn.scctlm.foto` (thư mục `.../Adobe/CEP/extensions/vn.scctlm.foto`).
+- **Bộ cài đặt mới:**
+  - **Windows:** `SCCTLM-Foto-Setup.exe` (Inno Setup per-user, không cần quyền Admin, tự bật `PlayerDebugMode=1` cho `CSXS.9`–`CSXS.15`, tự dọn bản cài cũ `SCCTLM_Foto` / `DR7`, cảnh báo trùng lặp ở `Common Files`).
+  - **macOS:** `install-mac.sh` chạy 1 lệnh `curl -fsSL .../install-mac.sh | bash` không cần `sudo`, kiểm tra SHA-256 trước khi giải nén bằng `ditto`.
+- **Tự cập nhật an toàn hơn (zip + Ed25519 + tự động rollback):** tải `app-vX.Y.Z.zip` + `.sha256` + `.sig`, xác thực SHA-256 và chữ ký Ed25519 bằng `src/update-pubkey.pem`, giải nén sang `app.staging` và hoán đổi trước khi nạp ở lần mở kế tiếp. Nếu bản mới không báo sẵn sàng trong 15 giây hoặc lỗi 3 lần liên tiếp, loader tự động khôi phục `app.prev`.
+- **Phát hành chính thức trên tổ chức GitHub `SCCTLM/SCCTLM_Foto`:** bộ đóng gói `scripts/package-app.mjs`, ký số `scripts/sign-release.mjs`, quét mã native `scripts/scan-native.mjs`, đồng bộ dev `scripts/dev-sync.mjs` và workflow release tự động đóng gói `.exe` + `.zip` + `.sig`.
+
 ## v0.3.19 — Giao diện đồng bộ SCCTLM_Vector, Artboard v2 và Phối cảnh (Beta)
 
 - **Thanh tab mới:** tab đang chọn giãn ra và hiện chữ trên pill màu riêng (Retouch xanh lá, Artboard xanh dương, Phối cảnh tím, Watermark cam, Khám phá xanh nhạt); tab khác chỉ còn icon cùng màu. Pill trượt theo tab, icon có hiệu ứng khi được chọn. Mở Ủng hộ thì các tab chia đều rãnh.

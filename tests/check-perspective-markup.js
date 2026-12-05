@@ -8,11 +8,11 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const html = read('index.html');
-const tabSource = read('js/perspective-tab.js');
+const html = read('src/app/index.html');
+const tabSource = read('src/app/js/perspective-tab.js');
 
 const window = {};
-vm.runInContext(read('js/perspective-geometry.js'), vm.createContext({ window }));
+vm.runInContext(read('src/app/js/perspective-geometry.js'), vm.createContext({ window }));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const P = window.scctlmFotoPerspective;
 
@@ -49,16 +49,16 @@ const order = ['perspective-geometry.js', 'perspective-preview.js', 'perspective
 assert.ok(order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2], 'script order');
 assert.ok(order[2] < html.indexOf('./js/panel.js'), 'tab script loads before panel.js');
 assert.ok(html.includes('href="css/perspective.css"'), 'stylesheet linked');
-assert.match(read('js/panel.js'), /if \(window\.scctlmFotoInitPerspective\) window\.scctlmFotoInitPerspective\(\);/);
+assert.match(read('src/app/js/panel.js'), /if \(window\.scctlmFotoInitPerspective\) window\.scctlmFotoInitPerspective\(\);/);
 assert.match(tabSource, /window\.scctlmFotoInitPerspective = function/);
 
 // 6. line weights: ExtendScript, preview and geometry-facing groups agree
 const previewWindow = {};
-vm.runInContext(read('js/perspective-preview.js'), vm.createContext({ window: previewWindow }));
+vm.runInContext(read('src/app/js/perspective-preview.js'), vm.createContext({ window: previewWindow }));
 const weights = plain(previewWindow.scctlmFotoPerspectivePreview.WEIGHT);
 assert.deepEqual(Object.keys(weights).sort(), plain(P.GROUPS).sort(), 'preview weights cover every group');
 const sandbox = { $: { _ext: {} } };
-vm.runInContext(read('jsx/perspective-draw.jsx'), vm.createContext(sandbox));
+vm.runInContext(read('src/app/jsx/perspective-draw.jsx'), vm.createContext(sandbox));
 assert.deepEqual(JSON.parse(JSON.stringify(sandbox.$._ext_PERSPECTIVE.WEIGHT)), weights, 'jsx and preview weights agree');
 assert.deepEqual([...sandbox.$._ext_PERSPECTIVE.ORDER].sort(), plain(P.GROUPS).sort(), 'jsx draws every group');
 assert.deepEqual(Object.keys(sandbox.$._ext_PERSPECTIVE.LAYER_NAMES).sort(), plain(P.GROUPS).sort(), 'jsx names every group');

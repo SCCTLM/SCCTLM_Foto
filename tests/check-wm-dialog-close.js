@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const source = fs.readFileSync(path.join(__dirname, '../jsx/4.jsxbin'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../src/app/jsx/4.jsxbin'), 'utf8');
 assert.match(source, /win\.grp100\.bu4 = win\.grp100\.add\("button", undefined, "\\u0110\\u00f3ng", \{\s*name: "cancel"\s*\}\);/, 'Close button must be named "cancel" so Esc triggers it');
 assert.match(source, /win\.grp100\.bu4\.onClick = function\(\) \{\s*win\.close\(2\);\s*\};/, 'Close button must close with code 2 and not call process()');
 console.log('check-wm-dialog-close: OK');

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const window = {};
 const context = vm.createContext({ window });
 for (const file of ['exif-frame-fields.js', 'exif-frame-layout.js', 'exif-frame-compose.js', 'exif-frame-presets.js', 'exif-frame-templates.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', file), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js', file), 'utf8'), context);
 }
 const exif = window.scctlmFotoExifFields, frame = window.scctlmFotoExifFrame, compose = window.scctlmFotoExifFrameCompose, presets = window.scctlmFotoFramePresets, templates = window.scctlmFotoFrameTemplates;
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -193,7 +193,7 @@ assert.equal('logoPos' in presets.sanitize({ logoPos: 'middle' }), false);
 assert.deepEqual([...new Set(templates.TEMPLATES.map((t) => t.group))], ['Hasselblad']);
 assert.equal(templates.TEMPLATES.length, 3);
 assert.equal(new Set(templates.TEMPLATES.map((t) => t.group + t.name)).size, templates.TEMPLATES.length);
-const logoFiles = fs.readdirSync(path.join(__dirname, '../img/logos'));
+const logoFiles = fs.readdirSync(path.join(__dirname, '../src/app/img/logos'));
 for (const file of templates.LOGOS.map((l) => l.file)) assert.ok(logoFiles.includes(file), file);
 for (const t of templates.TEMPLATES) {
     const clean = plain(presets.sanitize(t));

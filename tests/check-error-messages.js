@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const window = {};
 const context = vm.createContext({ window });
 for (const file of ['color-mode-guard.js', 'error-messages.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', file), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/app/js', file), 'utf8'), context);
 }
 const errors = window.scctlmFotoErrors;
 
@@ -93,7 +93,7 @@ for (const text of ['File not found: C:\\Users\\Ai\\ext\\presets\\a.xmp', 'Missi
     'Missing mhk-patterns.pat', 'Cannot open file: C:\\x\\a.icc', 'Preset file is empty: C:\\x\\a.xmp', 'Missing bundled actions file: C:\\x\\a.atn']) {
     const missing = errors.explain(photoshop(text), { source: 'command', label: 'Preset' });
     assert.match(missing.title, /thiếu file/i, text);
-    assert.match(missing.action, /Cai-dat-SCCTLM_Foto\.bat/, text);
+    assert.match(missing.action, /bộ cài SCCTLM_Foto/, text);
     assertClear(missing, text);
 }
 assert.match(errors.explain(photoshop('No such element'), { source: 'command', label: 'A' }).title, /Chưa chọn đúng lớp/, 'real layer errors keep their own message');

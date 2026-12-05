@@ -26,7 +26,7 @@ const document = {
     removeEventListener: (type, fn) => { const i = docListeners.indexOf(fn); if (i >= 0) docListeners.splice(i, 1); }
 };
 const window = {};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'dialog.js'), 'utf8'), { window, document, Promise });
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/app/js', 'dialog.js'), 'utf8'), { window, document, Promise });
 
 const overlays = () => document.body.children.filter(o => !o.removed);
 const buttons = overlay => overlay.children[0].children[2].children;

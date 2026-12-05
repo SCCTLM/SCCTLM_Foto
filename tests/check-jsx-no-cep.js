@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const FORBIDDEN = /\bCSInterface\b|\bcep\.[a-z]|__adobe_cep__|\bCSEvent\b|\bSystemPath\b/;
-const files = ['loader.jsx', ...fs.readdirSync(path.join(root, 'jsx')).filter(n => n.endsWith('.jsx')).map(n => 'jsx/' + n)];
+const files = ['src/app/loader.jsx', ...fs.readdirSync(path.join(root, 'src/app/jsx')).filter(n => n.endsWith('.jsx')).map(n => 'src/app/jsx/' + n)];
 const offenders = [];
 for (const file of files) {
     const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);

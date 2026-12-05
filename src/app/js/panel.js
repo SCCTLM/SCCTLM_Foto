@@ -16,7 +16,7 @@
     }
     // Mọi lỗi hiện cho người dùng đi qua js/error-messages.js: câu tiếng Việt kèm việc cần làm, không bao giờ là mã hay chuỗi thô
     // Nếu error-messages.js không nạp được (cài thiếu file, cập nhật dở) vẫn phải có câu rõ ràng, không được ném TypeError
-    var MISSING_HELPER = 'Một số file của plugin không nạp được nên chưa hiện được chi tiết lỗi. Hãy cài lại bằng install\\Cai-dat-SCCTLM_Foto.bat.';
+    var MISSING_HELPER = 'Một số file của plugin không nạp được nên chưa hiện được chi tiết lỗi. Hãy cài lại bằng bộ cài SCCTLM_Foto.';
     function reportError(raw, ctx) {
         if (!window.scctlmFotoErrors) return notify('Plugin chưa khởi động đủ', MISSING_HELPER);
         var result = window.scctlmFotoErrors.explain(raw, ctx);
@@ -44,16 +44,6 @@
     }
     window.scctlmFotoReload = function () {
         if (busy) return false;
-        // Máy dev: chép code mới từ thư mục nguồn sang bản cài trước khi nạp lại
-        try {
-            if (window.scctlmFotoSyncDevSource) window.scctlmFotoSyncDevSource(base);
-        } catch (e) {
-            // Nạp lại sau khi người dùng đọc xong thông báo, không thì trang tải lại và hộp thoại biến mất
-            reportError(e, { source: 'update' }).then(function () {
-                window.location.reload(true);
-            });
-            return true;
-        }
         window.location.reload(true);
         return true;
     };
@@ -287,49 +277,100 @@
             if (box && box.textContent === text) status('');
         }, 3000);
     }
-    function showRelease(result) {
-        release = result;
+    function nodeModules() {
+        try { return { fs: require('fs'), path: require('path') }; } catch (e) { return null; }
+    }
+    function readUpdateState() {
+        var mod = nodeModules();
+        if (!mod || !window.scctlmFotoUpdater) return {};
+        try { return JSON.parse(mod.fs.readFileSync(mod.path.join(window.scctlmFotoUpdater.dataDir(), 'update-state.json'), 'utf8')); }
+        catch (e) { return {}; }
+    }
+    function readPublicKey() {
+        var mod = nodeModules();
+        if (!mod || !extDir) return '';
+        try { return mod.fs.readFileSync(mod.path.join(extDir, 'update-pubkey.pem'), 'utf8'); } catch (e) { return ''; }
+    }
+    function readLoaderVersion() {
+        var mod = nodeModules();
+        if (!mod || !extDir) return 1;
+        try { return require(mod.path.join(extDir, 'loader-core.js')).LOADER_VERSION || 1; } catch (e) { return 1; }
+    }
+    function showRelease(current, info) {
+        release = info;
         var label = document.querySelector('.panel-version');
         var button = document.querySelector('.update-button');
-        if (label) label.textContent = result.current ? 'v' + result.current.replace(/^v/, '') : '';
+        if (label) label.textContent = current ? 'v' + String(current).replace(/^v/, '') : '';
         if (!button) return;
-        button.classList.toggle('has-update', result.available);
-        button.title = result.available ? 'Có bản mới ' + result.latest.tag + ' — bấm để cập nhật' :
+        button.classList.toggle('has-update', !!info);
+        button.title = info ? 'Có bản mới v' + info.version + ' — bấm để cập nhật' :
             'Kiểm tra cập nhật từ GitHub';
     }
-    var SILENT_CHECK_MAX_AGE = 6 * 60 * 60 * 1000;                 // panel open / reload reuses GitHub's answer for 6 hours
-    function checkRelease(maxAge) {
-        return window.scctlmFotoUpdater.check(base, maxAge).then(function (result) { showRelease(result); return result; });
+    function checkRelease(manual) {
+        var updater = window.scctlmFotoUpdater;
+        var mod = nodeModules();
+        var current = updater ? updater.installedVersion(base) : '';
+        if (!updater || !mod) return Promise.resolve({ current: current, info: null });
+        var stateFile = mod.path.join(updater.dataDir(), 'update-state.json');
+        if (!manual && !updater.dueForCheck(stateFile, Date.now())) {
+            showRelease(current, release);
+            return Promise.resolve({ current: current, info: release });
+        }
+        return updater.checkForUpdate({
+            repo: updater.REPO,
+            currentVersion: current,
+            failedVersions: readUpdateState().failed
+        }).then(function (info) {
+            try { updater.recordCheck(stateFile, Date.now()); } catch (e) { /* throttle is best effort */ }
+            showRelease(current, info);
+            return { current: current, info: info };
+        });
+    }
+    function warnDuplicateInstall() {
+        var updater = window.scctlmFotoUpdater;
+        if (!updater || !updater.findDuplicateInstall || !extDir) return;
+        try {
+            var dupes = updater.findDuplicateInstall(extDir);
+            if (!dupes.length) return;
+            notify('Cảnh báo cài đặt trùng lặp',
+                'Phát hiện bản cài đặt SCCTLM_Foto cũ hoặc trùng lặp có thể gây xung đột:\n\n' +
+                dupes.join('\n') + '\n\nHãy đóng Photoshop và xóa thư mục trên rồi mở lại.');
+        } catch (e) { /* ignore */ }
     }
     window.scctlmFotoUpdate = function () {
         var button = document.querySelector('.update-button');
-        if (busy || !window.scctlmFotoUpdater || !base) return;
+        var updater = window.scctlmFotoUpdater;
+        if (busy || !updater || !base || !extDir) return;
         busy = true;
         if (button) { button.disabled = true; button.classList.add('working'); }
         status('Đang kiểm tra bản mới...');
         function finish() { busy = false; if (button) { button.disabled = false; button.classList.remove('working'); } }
-        checkRelease().then(function (result) {
-            if (!result.latest) { status('Chưa có bản phát hành nào trên GitHub.'); return null; }
-            if (!result.available) { status('Đang dùng bản mới nhất (' + result.latest.tag + ').'); return null; }
-            var notes = result.latest.notes ? '\n\n' + result.latest.notes.slice(0, 600) : '';
-            return ask('Cập nhật SCCTLM_Foto lên ' + result.latest.tag + '?', notes.trim(), 'Cập nhật', 'Để sau').then(function (accepted) {
+        checkRelease(true).then(function (result) {
+            if (!result.info) {
+                status('Đang dùng bản mới nhất' + (result.current ? ' (v' + result.current + ').' : '.'));
+                return null;
+            }
+            var info = result.info;
+            var notes = info.notes ? '\n\n' + info.notes.slice(0, 600) : '';
+            return ask('Cập nhật SCCTLM_Foto lên v' + info.version + '?', notes.trim(), 'Cập nhật', 'Để sau').then(function (accepted) {
                 if (!accepted) { status(''); return null; }
-                status('Đang kiểm tra file...');   // the first update after 0.1.9 hashes every installed file (~4 s)
-                return window.scctlmFotoUpdater.update(base, result.latest.tag, function (done, total) {
-                    status('Đang tải ' + done + '/' + total + ' file...');
-                }).then(function (installed) {
-                    if (installed.restart) {
-                        status('Đã cập nhật ' + result.latest.tag + '. Hãy khởi động lại Photoshop để áp dụng.');
-                        return 'restart';
-                    }
-                    return 'reload';
+                status('Đang tải bản cập nhật v' + info.version + '...');
+                return updater.stageUpdate(info, {
+                    extDir: extDir,
+                    publicKeyPem: readPublicKey(),
+                    loaderVersion: readLoaderVersion()
+                }).then(function () {
+                    status('Bản cập nhật v' + info.version + ' đã sẵn sàng. Hãy khởi động lại Photoshop để áp dụng.');
                 });
             });
-        }).then(function (next) {
+        }).then(function () {
             finish();
-            if (next === 'reload') window.scctlmFotoReload();
         }, function (error) {
             finish();
+            if (error && error.needsInstaller) {
+                status('Bản cập nhật này cần cài bằng bộ cài mới từ trang GitHub của SCCTLM_Foto.', true);
+                return;
+            }
             status(errorLine(error, { source: 'update' }), true);
         });
     };
@@ -349,42 +390,54 @@
         if (window.scctlmFotoInitBrushColor) window.scctlmFotoInitBrushColor();
         if (window.scctlmFotoInitRimColor) window.scctlmFotoInitRimColor();
         fitHeight();
+        if (window.location && window.location.search && window.location.search.indexOf('rolledback=1') >= 0) {
+            status('Bản cập nhật trước gặp sự cố khi khởi động và đã được tự động khôi phục.', true);
+        }
+        warnDuplicateInstall();
         // Silent check: an offline panel simply shows no badge.
-        if (window.scctlmFotoUpdater && base && window.cep) {
-            showRelease({ current: window.scctlmFotoUpdater.installedVersion(base), latest: null, available: false });
-            checkRelease(SILENT_CHECK_MAX_AGE).catch(function (error) { window.console.warn('SCCTLM_Foto update check:', error); });
+        if (window.scctlmFotoUpdater && base) {
+            showRelease(window.scctlmFotoUpdater.installedVersion(base), null);
+            checkRelease(false).catch(function (error) { window.console.warn('SCCTLM_Foto update check:', error); });
         }
     };
 
     // ------------------------------------------------------------
-    // Nạp lõi ExtendScript với đường dẫn lấy từ CEP (KHÔNG suy từ $.fileName).
+    // Nạp lõi ExtendScript với đường dẫn thư mục app/ (KHÔNG suy từ $.fileName).
     // The loader callback confirms readiness before accepting button clicks.
     // ------------------------------------------------------------
-    function extensionDir() {
-        var p = '';
-        try { p = cs.getSystemPath(SystemPath.EXTENSION) || ''; } catch (e) { }
-        if (!p) {
-            // dự phòng: lấy từ URL của panel và BỎ tên file (index.html)
-            try { p = decodeURIComponent(window.location.pathname || '').replace(/\/[^/]*$/, ''); } catch (e) { }
-        }
-        return String(p).replace(/\\/g, '/').replace(/^file:\/\/\//i, '').replace(/^\/([A-Za-z]:)/, '$1').replace(/\/+$/, '');
+    function cleanPath(p) {
+        return String(p || '').replace(/\\/g, '/').replace(/^file:\/\/\//i, '').replace(/^\/([A-Za-z]:)/, '$1').replace(/\/+$/, '');
+    }
+    function resolveAppDir() {
+        var hrefDir = '';
+        try {
+            var p = decodeURIComponent(String(window.location.href || '').replace(/^file:\/\/\/?/, '').replace(/[?#].*$/, ''));
+            if (p && !/^[A-Za-z]:/.test(p) && p.charAt(0) !== '/') p = '/' + p;
+            hrefDir = cleanPath(p.replace(/\/[^/]*$/, ''));
+        } catch (e) { }
+        if (hrefDir) return hrefDir;
+        var ext = '';
+        try { ext = cleanPath(cs.getSystemPath(SystemPath.EXTENSION) || ''); } catch (e) { }
+        return ext ? ext + '/app' : '';
     }
 
-    var base = extensionDir();
-    window.scctlmFotoBase = base;                                  // tiện kiểm tra trong console
+    var base = resolveAppDir();
+    var extDir = base ? base.replace(/\/[^/]+$/, '') : '';
+    window.scctlmFotoBase = base;                                  // thư mục app/ (chứa loader.jsx, jsx/, presets/)
+    window.scctlmFotoExtDir = extDir;                              // thư mục extension (chứa loader.html, update-pubkey.pem)
+    function signalReady() {
+        try {
+            if (window.parent && window.parent !== window) {
+                var ver = window.scctlmFotoUpdater ? window.scctlmFotoUpdater.installedVersion(base) : '';
+                window.parent.postMessage({ type: 'foto-ready', version: ver }, '*');
+            }
+        } catch (e) { /* ignore */ }
+    }
     if (!base) {
-        notify('SCCTLM_Foto', 'Không xác định được thư mục panel.\nHãy cài lại bằng install/Cai-dat-SCCTLM_Foto.bat');
+        notify('SCCTLM_Foto', 'Không xác định được thư mục panel.\nHãy cài lại bằng bộ cài SCCTLM_Foto.');
     } else {
-        // Finish an update that was cut short, before the core loads, so ExtendScript never sees half of two versions.
-        var recovered = { status: 'none' };
-        try { if (window.scctlmFotoStaging) recovered = window.scctlmFotoStaging.recover(base); }
-        catch (error) { recovered = { status: 'failed', message: error }; }
-        if (recovered.reload) { window.location.reload(); return; }   // the journal is gone now, so this reloads once
-        if (recovered.message) status(errorLine(recovered.message, { source: 'update' }), true);
-        try { if (window.scctlmFotoDropDebugPort) window.scctlmFotoDropDebugPort(base); }
-        catch (error) { window.console.warn('SCCTLM_Foto .debug:', error); }
         cs.evalScript('try{$.scctlmFotoBase = ' + JSON.stringify(base) + '; var f=new File($.scctlmFotoBase + "/loader.jsx");' +
-            'if(!f.exists){"SCCTLM_ERROR: thiếu file loader.jsx trong thư mục panel. Hãy cài lại bằng install/Cai-dat-SCCTLM_Foto.bat";}' +
+            'if(!f.exists){"SCCTLM_ERROR: thiếu file loader.jsx trong thư mục panel. Hãy cài lại bằng bộ cài SCCTLM_Foto.";}' +
             'else{$.evalFile(f);$.scctlmFotoReady ? "SCCTLM_READY" : $.scctlmFotoLoadErrors.join("\\n");}}' +
             'catch(e){"SCCTLM_ERROR: "+e+" ("+(f ? f.error : "")+") line "+e.line;}', function (res) {
             ready = res === 'SCCTLM_READY';
@@ -392,6 +445,7 @@
                 reportError(res, { source: 'load' });
                 return;
             }
+            signalReady();
             // ScriptUI dialogs opened from a CEP panel (Làm Da, Hàng loạt, Tuỳ chỉnh, Chữ/Logo)
             // can hang Photoshop on Windows until this workaround runs. It used to be fired from
             // body onload, which always lands before this async callback and was silently dropped.
