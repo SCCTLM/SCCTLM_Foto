@@ -56,40 +56,36 @@ ID extension: `vn.scctlm.foto`.
 
 **Windows:** đóng Photoshop → tải và chạy `SCCTLM-Foto-Setup.exe` từ [trang Release](https://github.com/SCCTLM/SCCTLM_Foto/releases/latest) (cài per-user, không cần quyền Admin, tự dọn thư mục cũ `SCCTLM_Foto` / `DR7`) → mở Photoshop → **Window > Extensions > SCCTLM_Foto**. Gỡ cài đặt từ **Settings > Apps**.
 
-**macOS Apple Silicon (M1/M2/M3/M4 — Native UXP, KHÔNG cần Rosetta, yêu cầu Photoshop 24.4+):** tải `SCCTLM-Foto-AppleSilicon.ccx` từ [trang Release](https://github.com/SCCTLM/SCCTLM_Foto/releases/latest) → nhấp đúp file `.ccx` để cài qua Creative Cloud Desktop → mở Photoshop → **Plugins > SCCTLM_Foto**.
-
-**macOS Intel / bản CEP (Mac Apple Silicon dùng bản CEP cần bật *Open using Rosetta* trên Photoshop):** đóng Photoshop → mở **Terminal**, dán lệnh bên dưới và nhấn Enter (không cần `sudo`):
+**macOS:** đóng Photoshop → mở **Terminal**, dán lệnh bên dưới và nhấn Enter (không cần `sudo`):
 
 ```bash
 curl -fsSL https://github.com/SCCTLM/SCCTLM_Foto/releases/latest/download/install-mac.sh | bash
 ```
 
-Gỡ cài đặt macOS: `bash install-mac.sh --uninstall`.
+> 🍎 **Mac chip Apple Silicon (M1/M2/M3/M4):** bản CEP `v0.4.0` cần bật **Rosetta** cho Photoshop (`Finder → Applications → Photoshop → chuột phải Get Info → tick Open using Rosetta`; nếu máy chưa cài Rosetta: `softwareupdate --install-rosetta --agree-to-license`). Phiên bản UXP Native không cần Rosetta (`SCCTLM-Foto-AppleSilicon.ccx`) đang được hoàn thiện cho `v0.5.0`.
 
 > ⚠️ Panel chưa ký ZXP nên bộ cài bật `PlayerDebugMode=1` cho `CSXS.9`–`CSXS.15`. Mọi bản cập nhật tự động (`app-vX.Y.Z.zip`) đều được kiểm tra SHA-256 + chữ ký Ed25519 và tự động rollback nếu bản mới gặp lỗi khi khởi động. Gặp lỗi cài đặt thì bấm **Chẩn đoán** ở cuối panel.
 
 <details>
-<summary>🍎 Cài thủ công</summary>
+<summary>🍎 Cài thủ công (từ foto-extension.zip)</summary>
 
-1. Bật `PlayerDebugMode`:
-   - Windows: nhấp đúp `install\Fix-CEP-SCCTLM_Foto.reg`.
+1. Bật `PlayerDebugMode=1` cho `CSXS.9`–`CSXS.15`:
+   - Windows: chạy `SCCTLM-Foto-Setup.exe` hoặc đặt `HKCU\Software\Adobe\CSXS.<n>\PlayerDebugMode = "1"`.
    - macOS: `for n in 9 10 11 12 13 14 15; do defaults write com.adobe.CSXS.$n PlayerDebugMode 1; done`
-2. Chép thư mục plugin vào:
-   - Windows: `%APPDATA%\Adobe\CEP\extensions\SCCTLM_Foto\`
-   - macOS: `~/Library/Application Support/Adobe/CEP/extensions/SCCTLM_Foto/`
+2. Giải nén `foto-extension.zip` vào:
+   - Windows: `%APPDATA%\Adobe\CEP\extensions\vn.scctlm.foto\`
+   - macOS: `~/Library/Application Support/Adobe/CEP/extensions/vn.scctlm.foto/`
 3. Mở Photoshop → **Window > Extensions > SCCTLM_Foto**.
-
-> 🍎 **Mac chip Apple Silicon (M1/M2/M3…) gặp lỗi?** Bật **Rosetta**: Finder → Applications → Photoshop → chuột phải **Get Info** → tick **Open using Rosetta**, rồi mở lại Photoshop. Nếu máy chưa cài Rosetta: `softwareupdate --install-rosetta --agree-to-license`.
 
 </details>
 
-**Gỡ cài đặt:** Windows chạy `install\Go-cai-dat-SCCTLM_Foto.bat`, macOS chạy `bash install/Go-cai-dat-SCCTLM_Foto.command` (cả hai hỏi trước khi xoá và tắt `PlayerDebugMode`).
+**Gỡ cài đặt:** Windows gỡ từ **Settings > Apps** (`SCCTLM_Foto`); macOS chạy `bash install-mac.sh --uninstall`.
 
 ## 🛠️ Xử lý sự cố
 
 | Triệu chứng | Cách xử lý |
 |---|---|
-| Panel không có trong **Window > Extensions** | Windows: nhấp đúp `install\Fix-CEP-SCCTLM_Foto.reg`. macOS: chạy lại `bash install/Cai-dat-SCCTLM_Foto.command`. Rồi khởi động lại Photoshop. |
+| Panel không có trong **Window > Extensions** | Windows: chạy lại `SCCTLM-Foto-Setup.exe`. macOS: chạy lại lệnh `install-mac.sh` (và bật **Open using Rosetta** nếu dùng Mac Apple Silicon). Rồi khởi động lại Photoshop. |
 | Panel báo *"Ảnh chưa ở chế độ màu RGB"* | Vào `Image > Mode > RGB Color` rồi bấm lại. |
 | Panel báo lỗi nhưng chưa rõ cách xử lý, hoặc plugin không khởi động | Bấm **Chẩn đoán** ở cuối panel → **Sao chép báo cáo** rồi gửi cho SCCTLM. Báo cáo không chứa tên người dùng Windows hay ảnh của bạn. |
 | Không thấy màu Rim Light | Bấm **Tạo Rim Light** trên ảnh đang mở; phần màu chỉ hiện khi có nhóm `Rim Light` > lớp `Color`. |
