@@ -122,6 +122,32 @@
         // Trạng thái bận / xong / lỗi trên chính nút vừa bấm (js/button-flow.js)
         var flow = window.scctlmFotoButtonFlow ? window.scctlmFotoButtonFlow.begin() : null;
         var endFlow = function (res) { if (flow) window.scctlmFotoButtonFlow.end(flow, res); };
+        var host = window.scctlmFotoHost;
+        var finishRun = function (res) {
+            busy = false;
+            document.body.classList.remove('is-busy');
+            // Trước done(): lệnh nối tiếp gọi trong done() vẫn nằm chung vòng đời của nút
+            endFlow(res);
+            if (res === 'SCCTLM_NO_DOCUMENT') {
+                notify('Chưa mở ảnh', 'Hãy mở ảnh trong Photoshop trước khi chạy lệnh.');
+            } else if (res !== 'SCCTLM_OK' && res !== 'SCCTLM_CANCEL' && res !== 'SCCTLM_EXISTS') {
+                reportError(res, { source: 'command', label: buttonLabel(kind, name) });
+            }
+            if (window.scctlmFotoRefreshBeforeAfter) window.scctlmFotoRefreshBeforeAfter();
+            if (done) done(res);
+        };
+        if (host && host.isUxp && typeof host.run === 'function') {
+            try {
+                host.run(kind, name, arg, finishRun);
+            } catch (e) {
+                busy = false;
+                document.body.classList.remove('is-busy');
+                endFlow('SCCTLM_ERROR');
+                reportError(e, { source: 'cep' });
+                if (done) done('SCCTLM_ERROR');
+            }
+            return;
+        }
         var target = typeof command.target === 'function' ? command.target(name) : command.target;
         var args = command.passName ? JSON.stringify(name) : arg !== undefined ? JSON.stringify(arg) : '';
         var label = command.label || name;
@@ -138,19 +164,7 @@
             'return "SCCTLM_ERROR#"+e.number+": "+e+"\\nFile: "+e.fileName+"\\nLine: "+e.line;}' +
             'finally{app.displayDialogs=d;app.preferences.rulerUnits=u;}}())';
         try {
-            cs.evalScript(code, function (res) {
-                busy = false;
-                document.body.classList.remove('is-busy');
-                // Trước done(): lệnh nối tiếp gọi trong done() vẫn nằm chung vòng đời của nút
-                endFlow(res);
-                if (res === 'SCCTLM_NO_DOCUMENT') {
-                    notify('Chưa mở ảnh', 'Hãy mở ảnh trong Photoshop trước khi chạy lệnh.');
-                } else if (res !== 'SCCTLM_OK' && res !== 'SCCTLM_CANCEL' && res !== 'SCCTLM_EXISTS') {
-                    reportError(res, { source: 'command', label: buttonLabel(kind, name) });
-                }
-                if (window.scctlmFotoRefreshBeforeAfter) window.scctlmFotoRefreshBeforeAfter();
-                if (done) done(res);
-            });
+            cs.evalScript(code, finishRun);
         } catch (e) {
             busy = false;
             document.body.classList.remove('is-busy');
@@ -339,6 +353,12 @@
     }
     window.scctlmFotoUpdate = function () {
         var button = document.querySelector('.update-button');
+        var host = window.scctlmFotoHost;
+        if (host && host.isUxp && typeof host.openCcxRelease === 'function') {
+            host.openCcxRelease();
+            status('Đã mở link tải SCCTLM-Foto-AppleSilicon.ccx mới nhất. Tải xong hãy nhấp đúp file .ccx để cập nhật.');
+            return;
+        }
         var updater = window.scctlmFotoUpdater;
         if (busy || !updater || !base || !extDir) return;
         busy = true;
@@ -433,7 +453,9 @@
             }
         } catch (e) { /* ignore */ }
     }
-    if (!base) {
+    if (window.scctlmFotoHost && window.scctlmFotoHost.isUxp) {
+        window.scctlmFotoHost.ready(function () { ready = true; });
+    } else if (!base) {
         notify('SCCTLM_Foto', 'Không xác định được thư mục panel.\nHãy cài lại bằng bộ cài SCCTLM_Foto.');
     } else {
         cs.evalScript('try{$.scctlmFotoBase = ' + JSON.stringify(base) + '; var f=new File($.scctlmFotoBase + "/loader.jsx");' +

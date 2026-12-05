@@ -56,7 +56,9 @@ ID extension: `vn.scctlm.foto`.
 
 **Windows:** đóng Photoshop → tải và chạy `SCCTLM-Foto-Setup.exe` từ [trang Release](https://github.com/SCCTLM/SCCTLM_Foto/releases/latest) (cài per-user, không cần quyền Admin, tự dọn thư mục cũ `SCCTLM_Foto` / `DR7`) → mở Photoshop → **Window > Extensions > SCCTLM_Foto**. Gỡ cài đặt từ **Settings > Apps**.
 
-**macOS:** đóng Photoshop → mở **Terminal**, dán lệnh bên dưới và nhấn Enter (không cần `sudo`):
+**macOS Apple Silicon (M1/M2/M3/M4 — Native UXP, KHÔNG cần Rosetta, yêu cầu Photoshop 24.4+):** tải `SCCTLM-Foto-AppleSilicon.ccx` từ [trang Release](https://github.com/SCCTLM/SCCTLM_Foto/releases/latest) → nhấp đúp file `.ccx` để cài qua Creative Cloud Desktop → mở Photoshop → **Plugins > SCCTLM_Foto**.
+
+**macOS Intel / bản CEP (Mac Apple Silicon dùng bản CEP cần bật *Open using Rosetta* trên Photoshop):** đóng Photoshop → mở **Terminal**, dán lệnh bên dưới và nhấn Enter (không cần `sudo`):
 
 ```bash
 curl -fsSL https://github.com/SCCTLM/SCCTLM_Foto/releases/latest/download/install-mac.sh | bash

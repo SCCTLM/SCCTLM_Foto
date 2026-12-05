@@ -3,6 +3,7 @@
 // The loader (loader-core.js) swaps the staged folder in on next launch.
 (function (global) {
   'use strict';
+  if (typeof require !== 'function') return;
 
   var fs = require('fs');
   var os = require('os');

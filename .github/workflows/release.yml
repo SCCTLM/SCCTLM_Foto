@@ -48,8 +48,10 @@ jobs:
           node-version: 22
       - name: Require update public key
         run: test -f src/update-pubkey.pem || { echo "src/update-pubkey.pem is missing"; exit 1; }
-      - name: Package with tag version
-        run: node scripts/package-app.mjs "${GITHUB_REF_NAME#v}"
+      - name: Package CEP & UXP with tag version
+        run: |
+          node scripts/package-app.mjs "${GITHUB_REF_NAME#v}"
+          node scripts/package-uxp.mjs "${GITHUB_REF_NAME#v}"
       - name: Sign update zip
         env:
           FOTO_SIGNING_KEY: ${{ secrets.FOTO_SIGNING_KEY }}
@@ -75,9 +77,11 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" \
               "dist/app-${GITHUB_REF_NAME}.zip" "dist/app-${GITHUB_REF_NAME}.zip.sha256" "dist/app-${GITHUB_REF_NAME}.zip.sig" \
               dist/foto-extension.zip dist/foto-extension.zip.sha256 dist/SCCTLM-Foto-Setup.exe installer/macos/install-mac.sh \
+              dist/SCCTLM-Foto-AppleSilicon.ccx dist/SCCTLM-Foto-AppleSilicon.ccx.sha256 \
               --clobber
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --title "SCCTLM_Foto $GITHUB_REF_NAME" --notes-file notes.md \
               "dist/app-${GITHUB_REF_NAME}.zip" "dist/app-${GITHUB_REF_NAME}.zip.sha256" "dist/app-${GITHUB_REF_NAME}.zip.sig" \
-              dist/foto-extension.zip dist/foto-extension.zip.sha256 dist/SCCTLM-Foto-Setup.exe installer/macos/install-mac.sh
+              dist/foto-extension.zip dist/foto-extension.zip.sha256 dist/SCCTLM-Foto-Setup.exe installer/macos/install-mac.sh \
+              dist/SCCTLM-Foto-AppleSilicon.ccx dist/SCCTLM-Foto-AppleSilicon.ccx.sha256
           fi

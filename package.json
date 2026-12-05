@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node tests/run-checks.js",
     "dev-sync": "node scripts/dev-sync.mjs",
-    "package": "node scripts/package-app.mjs"
+    "package": "node scripts/package-app.mjs",
+    "package:uxp": "node scripts/package-uxp.mjs"
   },
   "engines": {
     "node": ">=22"
