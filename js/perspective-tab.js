@@ -67,6 +67,17 @@
         output.textContent = text;
     }
 
+    function paintColor(hex) {
+        el.color.value = hex.toLowerCase();
+        if (document.activeElement !== el.colorHex) el.colorHex.value = hex.toUpperCase();
+        el.colorHex.classList.remove('is-invalid');
+        if (el.colorPill) {
+            el.colorPill.style.background = hex;
+            var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+            el.colorPill.style.color = (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1a1a1a' : '#ffffff';
+        }
+    }
+
     function refreshControls() {
         setPressed(el.groups.preset, state.kind);
         setPressed(el.groups.axis, state.axis);
@@ -76,8 +87,7 @@
         paintSlider(el.density, el.densityValue, String(state.density));
         el.opacity.value = String(prefs.opacity);
         paintSlider(el.opacity, el.opacityValue, prefs.opacity + '%');
-        el.color.value = prefs.color;
-        el.colorHex.textContent = prefs.color.toUpperCase();
+        paintColor(prefs.color);
         el.showImage.checked = prefs.showImage;
         // Dọc 90° chỉ có nghĩa khi có cạnh đứng riêng; một điểm tụ thì cạnh đứng luôn thẳng
         el.groups.axis.querySelector('[data-value="horizontal"]').disabled = state.kind === 1;
@@ -249,10 +259,26 @@
         el.color.addEventListener('input', function () {
             if (!HEX.test(el.color.value)) return;
             prefs.color = el.color.value;
-            el.colorHex.textContent = prefs.color.toUpperCase();
+            paintColor(prefs.color);
             pushPreview();
         });
         el.color.addEventListener('change', function () { savePrefs(); });
+        el.colorHex.addEventListener('input', function () {
+            var raw = el.colorHex.value.trim();
+            if (raw && raw.charAt(0) !== '#') raw = '#' + raw;
+            if (!HEX.test(raw)) { el.colorHex.classList.add('is-invalid'); return; }
+            prefs.color = raw.toLowerCase();
+            paintColor(prefs.color);
+            pushPreview();
+        });
+        el.colorHex.addEventListener('change', function () {
+            var raw = el.colorHex.value.trim();
+            if (raw && raw.charAt(0) !== '#') raw = '#' + raw;
+            if (HEX.test(raw)) { prefs.color = raw.toLowerCase(); savePrefs(); }
+            el.colorHex.value = prefs.color.toUpperCase();
+            paintColor(prefs.color);
+            pushPreview();
+        });
         el.showImage.addEventListener('change', function () {
             prefs.showImage = el.showImage.checked;
             savePrefs();
@@ -285,11 +311,23 @@
         });
         el.densityValue = root.querySelector('.persp-density-value');
         el.opacityValue = root.querySelector('.persp-opacity-value');
+        el.colorPill = root.querySelector('.persp-pill');
         el.density.min = String(P.DENSITY.min);
         el.density.max = String(P.DENSITY.max);
         prefs = loadPrefs();
         preview = window.scctlmFotoPerspectivePreview.create(root.querySelector('.persp-canvas'), { onChange: onChange, onCommit: commit });
         resetState();
+        // Chế độ Beta: vẽ xem trước tĩnh làm nền mờ, khoá mọi tương tác (kể cả CEP cũ không hỗ trợ inert)
+        if (root.classList.contains('is-beta')) {
+            Array.prototype.forEach.call(root.querySelectorAll('.persp-beta-body button, .persp-beta-body input, .persp-beta-body [tabindex]'), function (node) {
+                if ('disabled' in node) node.disabled = true;
+                node.setAttribute('tabindex', '-1');
+            });
+            var tabBtn = document.querySelector('.tab-button[data-tab="perspective"]');
+            if (tabBtn) tabBtn.addEventListener('click', function () { setTimeout(function () { preview.redraw(); }, 0); });
+            render();
+            return;
+        }
         bind(root);
         // Không hỏi Photoshop lúc khởi động: chụp ảnh nền nhân đôi tài liệu, chỉ làm khi người dùng mở tab
         render();

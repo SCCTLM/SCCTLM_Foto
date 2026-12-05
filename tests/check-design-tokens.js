@@ -163,7 +163,7 @@ const state = (b) => ['bf-busy', 'bf-done', 'bf-error'].filter((c) => b.classes.
 }
 
 // Round 2 polish: picker 4 dots, segment icons, keyframes, and toast behaviour
-for (const cls of ['brush-pill', 'rim-pill']) {
+for (const cls of ['brush-pill', 'rim-pill', 'persp-pill']) {
     const m = html.match(new RegExp('<label class="' + cls + '"[\\s\\S]*?<\\/label>'));
     assert.ok(m, cls + ' exists');
     assert.equal((m[0].match(/<circle\b/g) || []).length, 4, cls + ' palette icon has 4 circles');

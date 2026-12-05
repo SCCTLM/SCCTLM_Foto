@@ -65,9 +65,8 @@ svg.bf-ic { stroke-width: 2.4; }
 /* Khi hiện tick/X, ẩn icon gốc của nút để giữ nguyên bố cục */
 .panel button.bf-done > svg:not(.bf-ic),
 .panel button.bf-error > svg:not(.bf-ic) { display: none; }
-/* Nút ô công cụ Retouch/Hiệu ứng: tick nằm đúng chỗ icon 16px */
-.group-retouch .action-grid > button > svg.bf-ic,
-.group-effects .action-grid > button > svg.bf-ic { width: 16px; height: 16px; }
+/* Nút ô công cụ Retouch: tick nằm đúng chỗ icon 16px */
+.group-retouch .action-grid > button > svg.bf-ic { width: 16px; height: 16px; }
 .group-retouch > .btn-primary > svg.bf-ic { width: 20px; height: 20px; }
 .group .create-row > .create-btn > svg.bf-ic { width: 16px; height: 16px; }
 
@@ -117,19 +116,19 @@ svg.bf-ic { stroke-width: 2.4; }
 @keyframes bf-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.82); } }
 
 /* --- Picker màu & ống hút: palette nghiêng + 4 chấm phồng lệch pha, ống hút chấm xuống --- */
-.rim-pill svg, .brush-pill svg,
+.rim-pill svg, .brush-pill svg, .persp-pill svg,
 .rim-eyedropper svg, .brush-eyedropper svg, .ef-eyedropper svg { overflow: visible; }
-.rim-pill svg *, .brush-pill svg *,
+.rim-pill svg *, .brush-pill svg *, .persp-pill svg *,
 .rim-eyedropper svg *, .brush-eyedropper svg *, .ef-eyedropper svg * {
     transform-box: fill-box;
     transform-origin: center;
 }
-.rim-pill:hover svg, .brush-pill:hover svg { animation: pkTilt .6s cubic-bezier(.3, 1.4, .5, 1); }
-.rim-pill:hover svg circle, .brush-pill:hover svg circle { animation: pkDot .5s ease-out both; }
-.rim-pill:hover svg circle:nth-of-type(2), .brush-pill:hover svg circle:nth-of-type(2) { animation-delay: .07s; }
-.rim-pill:hover svg circle:nth-of-type(3), .brush-pill:hover svg circle:nth-of-type(3) { animation-delay: .14s; }
-.rim-pill:hover svg circle:nth-of-type(4), .brush-pill:hover svg circle:nth-of-type(4) { animation-delay: .21s; }
-.rim-pill:active svg, .brush-pill:active svg { animation: pkSpin .45s cubic-bezier(.3, 1.3, .5, 1); }
+.rim-pill:hover svg, .brush-pill:hover svg, .persp-pill:hover svg { animation: pkTilt .6s cubic-bezier(.3, 1.4, .5, 1); }
+.rim-pill:hover svg circle, .brush-pill:hover svg circle, .persp-pill:hover svg circle { animation: pkDot .5s ease-out both; }
+.rim-pill:hover svg circle:nth-of-type(2), .brush-pill:hover svg circle:nth-of-type(2), .persp-pill:hover svg circle:nth-of-type(2) { animation-delay: .07s; }
+.rim-pill:hover svg circle:nth-of-type(3), .brush-pill:hover svg circle:nth-of-type(3), .persp-pill:hover svg circle:nth-of-type(3) { animation-delay: .14s; }
+.rim-pill:hover svg circle:nth-of-type(4), .brush-pill:hover svg circle:nth-of-type(4), .persp-pill:hover svg circle:nth-of-type(4) { animation-delay: .21s; }
+.rim-pill:active svg, .brush-pill:active svg, .persp-pill:active svg { animation: pkSpin .45s cubic-bezier(.3, 1.3, .5, 1); }
 @keyframes pkTilt { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-14deg) scale(1.06); } }
 @keyframes pkDot { 0%, 100% { transform: scale(1); } 45% { transform: scale(2.4); } }
 @keyframes pkSpin { from { transform: rotate(-90deg) scale(.85); } to { transform: none; } }

@@ -447,8 +447,7 @@ button:active {
     font-weight: 400;
     opacity: .75;
 }
-.group-retouch .tool-icon,
-.group-effects .tool-icon {
+.group-retouch .tool-icon {
     width: 22px;
     height: 22px;
     flex: none;
@@ -459,8 +458,7 @@ button:active {
     stroke-linejoin: round;
 }
 .group-retouch > .btn-primary .tool-icon { width: 22px; height: 22px; }
-.group-retouch .action-grid,
-.group-effects .action-grid { gap: 6px; }
+.group-retouch .action-grid { gap: 6px; }
 .group-retouch .action-grid + .action-grid { margin-top: 6px; }
 .group-retouch .action-grid[hidden] { display: none; }
 .group-retouch > .retouch-more {
@@ -492,8 +490,7 @@ button:active {
 .group-retouch > .retouch-more:hover { background: var(--muted); box-shadow: inset 0 0 0 1px var(--muted-2); }
 .group-retouch > .retouch-more:active { transform: scale(.98); }
 .group-retouch .retouch-more + .action-grid { margin-top: 6px; }
-.group-retouch .action-grid > button,
-.group-effects .action-grid > button {
+.group-retouch .action-grid > button {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -510,25 +507,19 @@ button:active {
     white-space: nowrap;
     font: var(--fw-strong) var(--fs-sm)/16px var(--font-ui)  !important;
 }
-.group-retouch .action-grid > button .tool-icon,
-.group-effects .action-grid > button .tool-icon { width: 16px; height: 16px; }
-.group-retouch .action-grid > button,
-.group-effects .action-grid > button {
+.group-retouch .action-grid > button .tool-icon { width: 16px; height: 16px; }
+.group-retouch .action-grid > button {
     position: relative;
     transition: transform 160ms cubic-bezier(.2, .8, .2, 1), background 160ms, box-shadow 160ms, color 160ms  !important;
 }
-.group-retouch .tool-icon,
-.group-effects .tool-icon { transition: transform 200ms cubic-bezier(.3, 1.4, .5, 1), color 160ms; }
-.group-retouch .action-grid > button:hover,
-.group-effects .action-grid > button:hover {
+.group-retouch .tool-icon { transition: transform 200ms cubic-bezier(.3, 1.4, .5, 1), color 160ms; }
+.group-retouch .action-grid > button:hover {
     background: var(--muted)  !important;
     box-shadow: inset 0 0 0 1px var(--muted-2)  !important;
     color: var(--foreground)  !important;
 }
-.group-retouch .action-grid > button:hover .tool-icon,
-.group-effects .action-grid > button:hover .tool-icon { transform: scale(1.1); }
-.group-retouch .action-grid > button:active,
-.group-effects .action-grid > button:active { transform: scale(.98); }
+.group-retouch .action-grid > button:hover .tool-icon { transform: scale(1.1); }
+.group-retouch .action-grid > button:active { transform: scale(.98); }
 .group-retouch .action-grid > button[aria-pressed="true"] { background: var(--rose) !important; box-shadow: none !important; color: #fff !important; }
 .group-retouch > .btn-primary:active { transform: translateY(1px); }
 

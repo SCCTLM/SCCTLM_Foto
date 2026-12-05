@@ -26,7 +26,7 @@ const pane = html.slice(html.indexOf('data-tab="perspective" hidden>'), html.ind
 const queried = new Set([...tabSource.matchAll(/'\.persp-([a-z-]+)'/g)].map((m) => m[1]));
 for (const name of ['density', 'opacity', 'color-input', 'color-hex', 'show-image', 'refresh', 'create', 'doc', 'segment', 'canvas', 'density-value', 'opacity-value']) queried.add(name);
 for (const name of queried) assert.ok(new RegExp('class="[^"]*\\bpersp-' + name + '\\b').test(pane), 'pane has .persp-' + name);
-assert.ok(/class="persp"/.test(pane), 'root .persp');
+assert.ok(/class="persp\b/.test(pane), 'root .persp');
 
 // 3. segment buttons: keys and values the script handles, values the geometry accepts
 const segments = {};

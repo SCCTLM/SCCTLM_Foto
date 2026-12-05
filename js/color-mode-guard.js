@@ -13,8 +13,7 @@
 
     var RGB_COMMANDS = {
         doa: ['ZCZQ', 'GGXS', 'JMXS', 'TJSH', 'TJYY', 'MBPF', 'FSJH', 'DKACR'],
-        ext: ['DS', 'WT', 'RE', 'DB', 'SE', 'BA', 'LS', 'BTNPFSD2', 'TC', 'SH',
-            'EC_BACKLIGHT', 'EC_BEVEL', 'EC_CHROME', 'EC_CHROME_APPLY', 'EC_SHADOW', 'EC_MOTION_TRAIL', 'EC_EXTRUDE']
+        ext: ['DS', 'WT', 'RE', 'DB', 'SE', 'BA', 'LS', 'BTNPFSD2', 'TC', 'SH']
     };
     var MODE_NAMES = {
         GRAYSCALE: 'Grayscale', CMYK: 'CMYK', LAB: 'Lab', INDEXEDCOLOR: 'Indexed Color', INDEXCOLOR: 'Indexed Color',
