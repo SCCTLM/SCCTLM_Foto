@@ -20,6 +20,8 @@
         if (window.scctlmFotoSegmentMotion) window.scctlmFotoSegmentMotion.refresh();
         // Đổi tab có thể đổi footer dính: tính lại vị trí đáy cho toast đang hiện
         if (window.scctlmFotoToastOffset) window.scctlmFotoToastOffset();
+        try { document.dispatchEvent(new CustomEvent('tab-changed', { detail: { tab: name } })); } catch (e) {}
+        if (window.PanelFit && window.PanelFit.refit) window.PanelFit.refit();
     }
 
     window.scctlmFotoInitTabs = function () {

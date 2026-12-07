@@ -1,0 +1,121 @@
+// Run: node tests/check-panel-fit-subtabs.js
+// Verifies single-screen subtab layout (Retouch & Artboard), .panel overflow fix,
+// segment-motion .subtabs registration, .support-grid markup, and PanelFit height expansion.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+// 1. Markup & CSS invariants
+const html = read('src/app/index.html');
+const layoutCss = read('src/app/css/layout.css');
+const segJs = read('src/app/js/segment-motion.js');
+
+assert.match(html, /class="subtabs"[^>]*data-subtabs="retouch"/, 'Retouch has subtabs bar');
+assert.match(html, /class="subtabs"[^>]*data-subtabs="artboard"/, 'Artboard has subtabs bar');
+for (const sub of ['retouch', 'brush', 'color']) {
+    assert.match(html, new RegExp('data-sub="' + sub + '"'), 'Retouch subtab button ' + sub);
+    assert.match(html, new RegExp('data-sub-panel="' + sub + '"'), 'Retouch subtab panel ' + sub);
+}
+for (const sub of ['create', 'grid']) {
+    assert.match(html, new RegExp('data-sub="' + sub + '"'), 'Artboard subtab button ' + sub);
+    assert.match(html, new RegExp('data-sub-panel="' + sub + '"'), 'Artboard subtab panel ' + sub);
+}
+assert.match(html, /class="support-grid"/, 'Support QRs wrapped in .support-grid');
+assert.match(html, /id="lg-auto-apply"/, 'Auto-layout has Áp vào artboard button');
+assert.match(layoutCss, /\.panel\s*\{[\s\S]*?overflow:\s*visible;/, '.panel overrides legacy overflow: hidden');
+assert.match(segJs, /'\.subtabs'/, 'segment-motion wires .subtabs');
+
+// 2. subtabs.js runtime behavior & localStorage persistence
+const store = {};
+const events = [];
+function makeBtn(sub, active) {
+    const cls = new Set(active ? ['is-active'] : []);
+    const attrs = { 'data-sub': sub, 'aria-selected': active ? 'true' : 'false' };
+    return {
+        getAttribute: (k) => attrs[k] || null,
+        setAttribute: (k, v) => { attrs[k] = String(v); },
+        classList: {
+            toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)),
+            contains: (c) => cls.has(c)
+        },
+        attrs
+    };
+}
+function makePanel(sub, hidden) {
+    return { hidden: !!hidden, getAttribute: (k) => (k === 'data-sub-panel' ? sub : null) };
+}
+
+const btns = [makeBtn('retouch', true), makeBtn('brush', false), makeBtn('color', false)];
+const panels = [makePanel('retouch', false), makePanel('brush', true), makePanel('color', true)];
+const pane = { querySelectorAll: () => panels };
+const bar = {
+    getAttribute: (k) => (k === 'data-subtabs' ? 'retouch' : null),
+    closest: () => pane,
+    querySelectorAll: () => btns,
+    querySelector: () => btns[0]
+};
+
+let refitCount = 0;
+const subCtx = {
+    Array,
+    CustomEvent: function (name, opts) { this.type = name; this.detail = opts && opts.detail; },
+    document: {
+        querySelectorAll: () => [bar],
+        addEventListener: () => {},
+        dispatchEvent: (e) => events.push(e)
+    },
+    localStorage: {
+        getItem: (k) => (k in store ? store[k] : null),
+        setItem: (k, v) => { store[k] = String(v); }
+    },
+    PanelFit: { refit: () => { refitCount += 1; } }
+};
+subCtx.window = subCtx;
+vm.runInNewContext(read('src/app/js/subtabs.js'), subCtx);
+
+subCtx.scctlmFotoSubtabs.init();
+assert.equal(panels[0].hidden, false, 'retouch panel visible initially');
+assert.equal(panels[2].hidden, true, 'color panel hidden initially');
+
+subCtx.scctlmFotoSubtabs.select(bar, 'color', false);
+assert.equal(panels[0].hidden, true, 'retouch panel hidden after switching to color');
+assert.equal(panels[2].hidden, false, 'color panel visible after switching to color');
+assert.equal(btns[2].classList.contains('is-active'), true, 'color button active');
+assert.equal(store['scctlm.foto.subtab.retouch'], 'color', 'persisted to localStorage');
+assert.ok(events.some((e) => e.type === 'subtab-changed' && e.detail.sub === 'color'), 'subtab-changed emitted');
+assert.ok(refitCount >= 2, 'PanelFit.refit called');
+
+// 3. PanelFit (fill-height.js) expands visible [data-fill="height"] within cap
+const stage = {
+    offsetParent: {},
+    style: {},
+    getAttribute: (k) => ({ 'data-fill': 'height', 'data-fill-max': '240' }[k] || null),
+    getBoundingClientRect: () => ({ height: 132 })
+};
+const panelEl = { getBoundingClientRect: () => ({ bottom: 500, height: 500 }) };
+const fitCtx = {
+    Array, Math, parseFloat,
+    innerHeight: 680,
+    pageYOffset: 0,
+    getComputedStyle: (el) => (el === stage ? { height: '132px' } : { paddingBottom: '0px' }),
+    requestAnimationFrame: (fn) => fn(),
+    setTimeout,
+    document: {
+        body: {},
+        querySelector: (sel) => (sel === '.panel' ? panelEl : null),
+        querySelectorAll: () => [stage],
+        addEventListener: () => {}
+    },
+    addEventListener: () => {}
+};
+fitCtx.window = fitCtx;
+vm.runInNewContext(read('src/app/js/fill-height.js'), fitCtx);
+fitCtx.PanelFit.fit();
+assert.equal(stage.style.height, '240px', 'PanelFit expands stage up to data-fill-max cap (240px)');
+
+console.log('check-panel-fit-subtabs: OK');

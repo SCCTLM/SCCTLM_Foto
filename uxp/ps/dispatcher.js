@@ -3,6 +3,7 @@
 
 const beforeAfter = require('./before-after.js');
 const artboard = require('./artboard.js');
+const layoutGrid = require('./layout-grid.js');
 const presetsColor = require('./presets-color.js');
 const brushRim = require('./brush-rim.js');
 const watermarkExif = require('./watermark-exif.js');
@@ -57,6 +58,8 @@ async function run(kind, name, arg) {
       res = await brushRim.ensureAndPlayAction(name, true);
     } else if (kind === 'artboard') {
       res = await artboard.run(name);
+    } else if (kind === 'layoutgrid') {
+      res = await layoutGrid.run(name, arg);
     } else if (kind === 'frame') {
       res = await watermarkExif.drawFrameOrWatermark(name, 'Khung EXIF');
     } else if (kind === 'wm') {
