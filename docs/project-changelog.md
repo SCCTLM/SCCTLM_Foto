@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.1 — Dàn gọn toàn bộ tab vừa 1 màn hình & đồng bộ trọn bộ Artboard từ SCCTLM_Vector
+
+- **Dàn lại các tab vừa 1 khung màn hình:**
+  - Tách tab **Retouch** thành 3 subtab (`Retouch` | `Cọ & Rim` | `Màu`) với pill trượt mượt, khắc phục triệt để lỗi bị cắt phần `Màu & Preset`.
+  - Bổ sung `PanelFit` (`fill-height.js`) tự mở rộng vùng xem trước/danh sách theo chiều cao thừa của panel, sửa `.panel { overflow: visible }`, thu gọn `.ab2-stage`, và xếp 2 mã QR ở tab **Ủng hộ** thành lưới 2 cột gọn gàng.
+- **Đồng bộ trọn bộ tab Artboard từ `SCCTLM_Vector` (đủ cả CEP & Apple Silicon Native UXP):**
+  - **`Tạo mới`:** bổ sung nút **Lấy khổ vùng chọn** (`#ab2-fit`) đọc kích thước vùng chọn marquee hoặc layer đang chọn.
+  - **`Lưới` (Layout Grid + Dàn trang tự động):** hỗ trợ đủ 7 loại lưới (`columns`, `rows`, `modular`, `baseline`, `thirds`, `phi`, `center`), đơn vị theo DPI Photoshop (`px`/`mm`/`cm`/`in`/`pt`), gutter, lề, bleed, kéo handle trực tiếp trên SVG, gợi ý thông minh, lưu preset, Undo, 22 archetype dàn trang tự động, **Lấy từ artboard** đọc lớp chữ thật và **Áp vào artboard** dựng layer hình khối + chữ chỉnh sửa được bám sát lưới.
+  - **`Tài liệu`:** danh sách artboard/canvas chọn nhiều, đổi kích thước + **Smart Paste tiếng Việt** theo DPI (`1080x1350`, `Bạt 2m4 x 1m2`, lọc tiền tệ), 3 nút **Hướng trang** (`Dọc` / `Ngang` / `Vuông` có trạng thái sáng màu đang chọn, tính riêng theo từng artboard) và chuyển nhanh hệ màu **RGB / CMYK**.
+- **An toàn & kiểm thử:** loại bỏ hoàn toàn `eval()` trong ExtendScript (dùng JSON parser thuần ES3), chỉ xóa đúng guide của SCCTLM không ảnh hưởng guide người dùng; `npm test` xanh **30/30 check** (bao gồm đóng gói UXP `.ccx`).
+
 ## v0.4.0 — Cấu trúc extension mới, bộ cài SCCTLM-Foto-Setup.exe & install-mac.sh, tự cập nhật có rollback
 
 - **Cấu trúc mới đồng bộ `SCCTLM_Vector`:** tách riêng lớp shell cố định (`src/CSXS/manifest.xml`, `src/loader.html`, `src/loader.js`, `src/loader-core.js`, `src/update-pubkey.pem`) và thư mục ứng dụng cập nhật được (`src/app/`). Đổi Extension Bundle ID sang `vn.scctlm.foto` (thư mục `.../Adobe/CEP/extensions/vn.scctlm.foto`).
