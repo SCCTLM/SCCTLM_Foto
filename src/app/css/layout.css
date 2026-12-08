@@ -286,6 +286,9 @@ body {
     background: var(--select);
     border-radius: var(--r-full);
 }
+[data-sub-panel][hidden] {
+    display: none !important;
+}
 
 .panel .panel {
     padding: 0;

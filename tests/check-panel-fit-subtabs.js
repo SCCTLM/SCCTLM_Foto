@@ -28,6 +28,7 @@ for (const sub of ['create', 'grid']) {
 assert.match(html, /class="support-grid"/, 'Support QRs wrapped in .support-grid');
 assert.match(html, /id="lg-auto-apply"/, 'Auto-layout has Áp vào artboard button');
 assert.match(layoutCss, /\.panel\s*\{[\s\S]*?overflow:\s*visible;/, '.panel overrides legacy overflow: hidden');
+assert.match(layoutCss, /\[data-sub-panel\]\[hidden\]\s*\{\s*display:\s*none\s*!important;/, '[data-sub-panel][hidden] forces display: none over .ab2-card flex');
 assert.match(segJs, /'\.subtabs'/, 'segment-motion wires .subtabs');
 
 // 2. subtabs.js runtime behavior & localStorage persistence
