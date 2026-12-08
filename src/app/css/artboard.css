@@ -84,7 +84,7 @@
 /* Khung xem trước trực tiếp */
 .ab2-stage {
     position: relative;
-    height: 210px;
+    height: 132px;
     border: 1px solid rgba(255, 255, 255, .06);
     border-radius: var(--r-md);
     background: #1b1b1b;

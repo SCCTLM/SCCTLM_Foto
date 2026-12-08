@@ -468,6 +468,23 @@
         bindSize('ab2-h', 'ch', 'cw');
         $('ab2-swap').addEventListener('click', function () { var t = state.cw; state.cw = state.ch; state.ch = t; changed(); });
         $('ab2-lock').addEventListener('click', function () { state.lock = !state.lock; changed(); });
+        if ($('ab2-fit')) {
+            $('ab2-fit').addEventListener('click', function () {
+                if (!window.scctlmFotoLayoutGrid) return;
+                window.scctlmFotoLayoutGrid('selectionSize', null, function (reply) {
+                    var r = reply;
+                    if (typeof reply === 'string') { try { r = JSON.parse(reply); } catch (e) { r = null; } }
+                    if (r && r.ok && r.w > 0 && r.h > 0) {
+                        state.cw = Math.max(1, Math.min(data.MAX_SIZE, Math.round(r.w)));
+                        state.ch = Math.max(1, Math.min(data.MAX_SIZE, Math.round(r.h)));
+                        changed();
+                        if (window.scctlmFotoFlashStatus) window.scctlmFotoFlashStatus('Đã lấy khổ ' + state.cw + ' × ' + state.ch + ' px.');
+                    } else if (window.scctlmFotoStatus) {
+                        window.scctlmFotoStatus('Chưa có vùng chọn hoặc layer hợp lệ trong Photoshop.', true);
+                    }
+                });
+            });
+        }
         $('ab2-ratios').addEventListener('click', function (e) {
             var b = e.target.closest ? e.target.closest('[data-r]') : null;
             if (!b) return;

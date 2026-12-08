@@ -124,6 +124,8 @@
         hardInput.addEventListener('input', onInput);
         window.addEventListener('focus', refresh);
         window.addEventListener('resize', drawPreview);
+        document.addEventListener('subtab-changed', drawPreview);
+        document.addEventListener('tab-changed', drawPreview);
         render();
         refresh();
     };

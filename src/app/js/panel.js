@@ -187,6 +187,45 @@
     window.scctlmFotoSetupShortcut = function (list, done) { run('shortcut', list, done); };
     // spec đã qua window.scctlmFotoArtboard.spec; tạo artboard bằng jsx/artboard-create.jsx
     window.scctlmFotoRunArtboard = function (spec, done) { run('artboard', spec, done); };
+    // Cầu nối riêng cho tab Lưới (info trả JSON không bật popup lỗi; apply/clear/applyLayout kiểm tra hợp lệ)
+    window.scctlmFotoLayoutGrid = function (action, payload, done) {
+        var finish = typeof done === 'function' ? done : function () {};
+        var check = window.GridEngine && window.GridEngine.validateAction
+            ? window.GridEngine.validateAction(action, payload)
+            : { ok: /^(info|apply|clear|applyLayout|readText|selectionSize|resizeArtboards|setColorSpace)$/.test(String(action || '')) };
+        if (!check.ok) { finish({ ok: false, reason: 'invalid' }); return; }
+        var isMut = action !== 'info' && action !== 'readText' && action !== 'selectionSize';
+        if (window.scctlmFotoHost && window.scctlmFotoHost.isUxp) {
+            if (isMut && busy) { finish({ ok: false, reason: 'busy' }); return; }
+            if (isMut) busy = true;
+            try {
+                window.scctlmFotoHost.run('layoutgrid', action, payload, function (result) {
+                    if (isMut) busy = false;
+                    finish(result);
+                });
+            } catch (e) {
+                if (isMut) busy = false;
+                finish({ ok: false, reason: 'error' });
+            }
+            return;
+        }
+        if (!ready) { finish({ ok: false, reason: 'offline' }); return; }
+        if (isMut && busy) { finish({ ok: false, reason: 'busy' }); return; }
+        var serialized = (payload === undefined || payload === null)
+            ? ''
+            : JSON.stringify(payload).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+        var call = '$._ext_LAYOUTGRID.' + action + '(' + serialized + ')';
+        if (isMut) busy = true;
+        try {
+            cs.evalScript(call, function (result) {
+                if (isMut) busy = false;
+                finish(result);
+            });
+        } catch (e) {
+            if (isMut) busy = false;
+            finish({ ok: false, reason: 'error' });
+        }
+    };
     // spec đã qua window.scctlmFotoExifFrame.spec; vẽ khung bằng jsx/exif-frame.jsx
     window.scctlmFotoRunFrame = function (spec, done) { run('frame', spec, done); };
     // kế hoạch đã qua window.scctlmFotoWmSpec.plan; vẽ watermark mẫu gốc bằng jsx/wm-draw.jsx
@@ -397,8 +436,11 @@
 
     window.onLoaded = function () {
         if (window.scctlmFotoInitTabs) window.scctlmFotoInitTabs();
+        if (window.scctlmFotoSubtabs) window.scctlmFotoSubtabs.init();
         if (window.scctlmFotoInitExplore) window.scctlmFotoInitExplore();
         if (window.scctlmFotoInitArtboard) window.scctlmFotoInitArtboard();
+        if (window.scctlmFotoInitLayoutGrid) window.scctlmFotoInitLayoutGrid();
+        if (window.scctlmFotoInitDocPanel) window.scctlmFotoInitDocPanel();
         if (window.scctlmFotoInitPerspective) window.scctlmFotoInitPerspective();
         if (window.scctlmFotoInitFrame) window.scctlmFotoInitFrame();
         if (window.scctlmFotoInitWm) window.scctlmFotoInitWm();
@@ -410,6 +452,7 @@
         if (window.scctlmFotoInitBrushColor) window.scctlmFotoInitBrushColor();
         if (window.scctlmFotoInitRimColor) window.scctlmFotoInitRimColor();
         fitHeight();
+        if (window.PanelFit && window.PanelFit.refit) window.PanelFit.refit();
         if (window.location && window.location.search && window.location.search.indexOf('rolledback=1') >= 0) {
             status('Bản cập nhật trước gặp sự cố khi khởi động và đã được tự động khôi phục.', true);
         }
@@ -447,6 +490,11 @@
     window.scctlmFotoExtDir = extDir;                              // thư mục extension (chứa loader.html, update-pubkey.pem)
     function signalReady() {
         try {
+            if (typeof document !== 'undefined' && document.dispatchEvent && typeof CustomEvent === 'function') {
+                document.dispatchEvent(new CustomEvent('scctlm-ready'));
+            }
+        } catch (e) { /* ignore */ }
+        try {
             if (window.parent && window.parent !== window) {
                 var ver = window.scctlmFotoUpdater ? window.scctlmFotoUpdater.installedVersion(base) : '';
                 window.parent.postMessage({ type: 'foto-ready', version: ver }, '*');
@@ -454,7 +502,7 @@
         } catch (e) { /* ignore */ }
     }
     if (window.scctlmFotoHost && window.scctlmFotoHost.isUxp) {
-        window.scctlmFotoHost.ready(function () { ready = true; });
+        window.scctlmFotoHost.ready(function () { ready = true; signalReady(); });
     } else if (!base) {
         notify('SCCTLM_Foto', 'Không xác định được thư mục panel.\nHãy cài lại bằng bộ cài SCCTLM_Foto.');
     } else {

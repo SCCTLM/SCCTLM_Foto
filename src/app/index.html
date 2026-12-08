@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="css/explore.css" type="text/css">
     <link rel="stylesheet" href="css/button-icons.css" type="text/css">
     <link rel="stylesheet" href="css/artboard.css" type="text/css">
+    <link rel="stylesheet" href="css/layout-grid.css" type="text/css">
+    <link rel="stylesheet" href="css/doc-panel.css" type="text/css">
     <link rel="stylesheet" href="css/perspective.css" type="text/css">
     <link rel="stylesheet" href="css/exif-frame.css" type="text/css">
     <link rel="stylesheet" href="css/color-presets.css" type="text/css">
@@ -45,7 +47,12 @@
 		<button class="tab-button" role="tab" data-tab="explore" data-color="#b8ee8a" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg><span class="tab-label">Khám phá</span></button>
 	</nav>
 	<div class="tab-pane" role="tabpanel" data-tab="retouch">
-		<section class="group group-retouch" aria-label="Retouch">
+		<div class="subtabs" data-subtabs="retouch" role="tablist" aria-label="Mục Retouch">
+			<button type="button" class="is-active" role="tab" data-sub="retouch" aria-selected="true">Retouch</button>
+			<button type="button" role="tab" data-sub="brush" aria-selected="false">Cọ &amp; Rim</button>
+			<button type="button" role="tab" data-sub="color" aria-selected="false">Màu</button>
+		</div>
+		<section class="group group-retouch" data-sub-panel="retouch" aria-label="Retouch">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Retouch</div>
 			<button class="ba11 btn-primary" onclick="onClickButton('DS')" title="Làm da tự động với thiết lập đã lưu"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4c-1.1-.7-2.5-1-4-1-4.4 0-7 3.5-7 8v3c0 4 2.6 7 7 7 1.4 0 2.6-.3 3.6-1"/><path d="M8.5 10h.01M13.5 10h.01M9 16c1.3 1 2.7 1 4 0"/><path class="bf-twinkle" d="m18 3 1.2 3.8L23 8l-3.8 1.2L18 13l-1.2-3.8L13 8l3.8-1.2Z"/></svg><span>Làm da</span><em>v5.0</em></button>
 			<div class="action-grid">
@@ -75,7 +82,7 @@
 				<button onclick="doa('sfb')" title="Hoa văn chấm"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/></svg><span>Chấm</span></button>
 			</div>
 		</section>
-		<section class="group group-brush" aria-label="Brush Lab">
+		<section class="group group-brush" data-sub-panel="brush" hidden aria-label="Brush Lab">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Brush Lab<span class="brush-status" hidden title="Cọ đã thiết lập Pen Pressure"></span><button class="brush-gear" title="Thiết lập cọ: Shape Dynamics, Size / Angle / Roundness Jitter: Control = Pen Pressure" aria-label="Thiết lập cọ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 			<div class="create-row">
 				<button class="create-btn" data-create="brush" title="Chạy Action Stroke Brush Path (tự nạp bộ Action nếu Photoshop chưa có)"><svg class="bf-act" viewBox="0 0 24 24" aria-hidden="true"><path class="bf-sweep" d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg><span>Tạo Brush</span></button>
@@ -92,7 +99,7 @@
 			<div class="brush-swatches"><button class="brush-swatch" data-color="#ff3b30" style="background:#ff3b30" title="#FF3B30" aria-label="Màu #FF3B30"></button><button class="brush-swatch" data-color="#ff9f2e" style="background:#ff9f2e" title="#FF9F2E" aria-label="Màu #FF9F2E"></button><button class="brush-swatch" data-color="#ffe14a" style="background:#ffe14a" title="#FFE14A" aria-label="Màu #FFE14A"></button><button class="brush-swatch" data-color="#34c759" style="background:#34c759" title="#34C759" aria-label="Màu #34C759"></button><button class="brush-swatch" data-color="#2f6bff" style="background:#2f6bff" title="#2F6BFF" aria-label="Màu #2F6BFF"></button><button class="brush-swatch" data-color="#a53bff" style="background:#a53bff" title="#A53BFF" aria-label="Màu #A53BFF"></button><button class="brush-swatch" data-color="#ff3fb4" style="background:#ff3fb4" title="#FF3FB4" aria-label="Màu #FF3FB4"></button><button class="brush-swatch" data-color="#1fc8ff" style="background:#1fc8ff" title="#1FC8FF" aria-label="Màu #1FC8FF"></button><button class="brush-swatch" data-color="#ffffff" style="background:#ffffff" title="#FFFFFF" aria-label="Màu #FFFFFF"></button></div>
 			<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span class="slider-label">Độ sáng</span><input type="range" class="brush-opacity" min="0" max="100" value="100" aria-label="Độ sáng nét cọ (Opacity)"><output class="brush-opacity-value">100%</output></div>
 		</section>
-		<section class="group group-rim" aria-label="Rim Light">
+		<section class="group group-rim" data-sub-panel="brush" hidden aria-label="Rim Light">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Rim Light<button class="rim-reset" hidden title="Đặt lại: màu trắng, độ sáng 100%" aria-label="Đặt lại Rim Light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 			<div class="create-row">
 				<button class="create-btn" data-create="rim" title="Chạy Action YouTube Rim Light (tự nạp bộ Action nếu Photoshop chưa có)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path class="bf-twinkle" d="M18 3v4M16 5h4"/></svg><span>Tạo Rim Light</span></button>
@@ -108,7 +115,7 @@
 				<div class="slider-row"><svg class="slider-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span class="slider-label">Độ sáng</span><input type="range" class="rim-intensity" min="0" max="100" value="100" aria-label="Độ sáng Rim Light"><output class="rim-intensity-value">100%</output></div>
 			</div>
 		</section>
-		<section class="group group-color" aria-label="Màu và Preset">
+		<section class="group group-color" data-sub-panel="color" hidden aria-label="Màu và Preset">
 			<div class="section-title" role="button" tabindex="0" aria-expanded="true"><svg class="section-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>Màu &amp; Preset</div>
 			<!-- js/color-presets.js dựng 6 bộ màu và giỏ Mix từ presets/colors/manifest.json -->
 			<button class="cp-open-raw" onclick="onClickButton('OPENRAW')" title="Mở ảnh RAW không qua hộp thoại Camera Raw để dùng preset màu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg>Mở ảnh RAW</button>
@@ -116,7 +123,12 @@
 		</section>
 	</div>
 	<div class="tab-pane" role="tabpanel" data-tab="artboard" hidden>
-		<section class="group ab2-card" id="ab2-card" aria-label="Tạo artboard">
+		<div class="subtabs" data-subtabs="artboard" role="tablist" aria-label="Mục Artboard">
+			<button type="button" class="is-active" role="tab" data-sub="create" aria-selected="true">Tạo mới</button>
+			<button type="button" role="tab" data-sub="grid" aria-selected="false">Lưới</button>
+			<button type="button" role="tab" data-sub="doc" aria-selected="false">Tài liệu</button>
+		</div>
+		<section class="group ab2-card" id="ab2-card" data-sub-panel="create" aria-label="Tạo artboard">
 			<div class="ab2-head">
 				<h2 class="ab2-title" title="Tạo artboard theo khổ mạng xã hội, in ấn, màn hình hoặc tự chỉnh">Artboard</h2>
 				<div class="ab2-seg" id="ab2-tabs" role="radiogroup" aria-label="Cách chọn khổ">
@@ -128,7 +140,7 @@
 				</button>
 			</div>
 			<div class="ab2-find" id="ab2-find" hidden><input type="search" id="ab2-q" placeholder="Tìm: story, 05A, 1080x1350…" aria-label="Tìm khổ mẫu" spellcheck="false"></div>
-			<div class="ab2-stage" id="ab2-stage" title="Lăn chuột: đổi số lượng · Shift + lăn: đổi khoảng cách">
+			<div class="ab2-stage" id="ab2-stage" data-fill="height" data-fill-max="240" title="Lăn chuột: đổi số lượng · Shift + lăn: đổi khoảng cách">
 				<svg id="ab2-svg" aria-label="Xem trước artboard sẽ tạo"></svg>
 				<span class="ab2-cap" id="ab2-cap"></span>
 				<button type="button" class="ab2-rot" id="ab2-rot" title="Đổi chiều dọc ↔ ngang" aria-label="Đổi chiều">
@@ -170,6 +182,7 @@
 					<div class="ab2-val-box ab2-size"><input type="number" id="ab2-h" class="ab2-val-input" min="1" max="20000" step="1" value="1080" aria-label="Cao"><span class="ab2-unit">H</span></div>
 					<button type="button" class="ab2-pill" id="ab2-lock" aria-pressed="false" title="Khoá tỉ lệ khi kéo / nhập">Khoá</button>
 				</div>
+				<button type="button" class="ab2-fit-btn" id="ab2-fit" title="Lấy kích thước vùng chọn (hoặc layer đang chọn) trong Photoshop">Lấy khổ vùng chọn</button>
 			</div>
 			<div class="slider-row ab2-row">
 				<span class="ab2-label">Số lượng</span>
@@ -195,6 +208,147 @@
 			</div>
 			<div class="ab2-name-row" id="ab2-name-row"><input type="text" id="ab2-name" maxlength="60" value="SCCTLM_Social" aria-label="Tên tài liệu mới" title="Tên tài liệu mới" spellcheck="false"></div>
 			<button type="button" id="ab2-create" class="ab2-create"><svg class="lu bf-act" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><g class="bf-spin"><path d="M8 12h8"/><path d="M12 8v8"/></g></svg><span class="bf-label">Tạo artboard</span></button>
+		</section>
+		<section class="group lg-card" id="lg-card" data-sub-panel="grid" hidden aria-label="Lưới bố cục">
+			<div class="lg-app">
+				<header class="top">
+					<button id="lg-backBtn" class="link-btn" type="button" hidden>
+						<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="back"></span>
+					</button>
+					<div id="lg-brand" class="brand" title="Layout Grid · lưới bố cục">Lưới bố cục</div>
+					<div class="top-r">
+						<select id="lg-unit" aria-label="Đơn vị" hidden><option value="px">px</option><option value="mm">mm</option><option value="cm">cm</option><option value="pt">pt</option><option value="in">in</option></select>
+					</div>
+				</header>
+				<div id="lg-docLine" class="docline" aria-live="polite"></div>
+
+				<div id="lg-home" class="screen">
+					<div class="stage" id="lg-homeStage" data-fill="height" data-fill-max="300">
+						<svg id="lg-homePv" class="pv" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Xem trước lưới"></svg>
+						<span id="lg-homeMeta" class="stage-meta"></span>
+					</div>
+					<div class="sec-lab" id="lg-sugTitle"></div>
+					<div id="lg-sugList" class="sug-list" role="list"></div>
+					<div class="seg" role="radiogroup" aria-label="Phạm vi áp dụng">
+						<label><input type="radio" name="lg-target" value="active" checked><span id="lg-tActive"></span></label>
+						<label><input type="radio" name="lg-target" value="all"><span id="lg-tAll"></span></label>
+					</div>
+				</div>
+
+				<div id="lg-edit" class="screen" hidden>
+					<div class="types" id="lg-types" role="radiogroup" aria-label="Loại lưới"></div>
+					<div class="counts">
+						<div class="stepper" id="lg-colStep" data-k="columns"><button type="button" data-d="-1" aria-label="Giảm cột">−</button><output></output><button type="button" data-d="1" aria-label="Tăng cột">+</button></div>
+						<div class="stepper" id="lg-rowStep" data-k="rows"><button type="button" data-d="-1" aria-label="Giảm hàng">−</button><output></output><button type="button" data-d="1" aria-label="Tăng hàng">+</button></div>
+					</div>
+					<div class="stage" id="lg-editStage" data-fill="height" data-fill-max="320">
+						<svg id="lg-editPv" class="pv" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Xem trước lưới chỉnh sửa">
+							<g id="lg-gridLayer"></g>
+							<g id="lg-handleLayer">
+								<rect id="lg-hMargin" class="handle h-margin" rx="3" tabindex="0" role="slider"></rect>
+								<rect id="lg-hGutter" class="handle h-gutter" rx="3" tabindex="0" role="slider"></rect>
+							</g>
+						</svg>
+						<span id="lg-dragTip" class="drag-tip" hidden></span>
+						<span id="lg-editMeta" class="stage-meta"></span>
+					</div>
+					<div class="vals">
+						<label class="v" id="lg-vGutter"><span data-i18n="gutter"></span><input id="lg-gutter" type="number" min="0" step="0.5"></label>
+						<label class="v"><span data-i18n="margin"></span><input id="lg-margin" type="number" min="0" step="0.5"></label>
+						<label class="v"><span data-i18n="bleed"></span><input id="lg-bleed" type="number" min="0" step="0.5"></label>
+						<label class="v" id="lg-vLead" hidden><span data-i18n="lead"></span><input id="lg-baseline" type="number" min="1" step="0.5"></label>
+					</div>
+					<p id="lg-error" class="error" role="alert" hidden></p>
+					<p class="hint" data-i18n="dragHint"></p>
+				</div>
+
+				<div class="lg-auto closed" id="lg-auto">
+					<div class="lg-auto-head" id="lg-auto-head" role="button" tabindex="0" aria-expanded="false" title="Dàn trang tự động bằng chữ mẫu, bám theo đúng lưới đang chọn">
+						<svg class="ab-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span class="sec-lab">Dàn trang tự động</span><span class="lg-auto-sum" id="lg-auto-sum"></span>
+					</div>
+					<div class="lg-auto-body">
+						<div class="lg-auto-style" id="lg-auto-style" role="group" aria-label="Kiểu dàn">
+							<button type="button" data-s="free" title="Tự do · mọi kiểu bố cục">Tự do</button><button type="button" data-s="image" title="Ảnh chủ đạo · ưu tiên kiểu nhiều ảnh">Ảnh</button><button type="button" data-s="balance" title="Cân bằng chữ và ảnh">Cân bằng</button><button type="button" data-s="text" title="Chữ chủ đạo · ít hoặc không ảnh">Chữ</button>
+						</div>
+						<div class="lg-auto-cands" id="lg-auto-cands"></div>
+						<div class="lg-auto-nav">
+							<button type="button" class="lg-auto-arrow" id="lg-auto-prev" title="Bộ phương án trước">‹</button>
+							<button type="button" class="lg-auto-dice" id="lg-auto-dice" title="Sinh 3 phương án mới"><svg class="dice2" viewBox="0 0 22 16" aria-hidden="true"><g class="d1"><rect x="1" y="3" width="10" height="10" rx="2.4" fill="#B8EE8A"/><circle cx="3.9" cy="5.9" r="1" fill="#1F1E1D"/><circle cx="6" cy="8" r="1" fill="#1F1E1D"/><circle cx="8.1" cy="10.1" r="1" fill="#1F1E1D"/></g><g class="d2"><rect x="11" y="2" width="10" height="10" rx="2.4" fill="#D984F7"/><circle cx="13.9" cy="4.9" r="1" fill="#1F1E1D"/><circle cx="18.1" cy="4.9" r="1" fill="#1F1E1D"/><circle cx="13.9" cy="9.1" r="1" fill="#1F1E1D"/><circle cx="18.1" cy="9.1" r="1" fill="#1F1E1D"/></g></svg>Phương án khác</button>
+							<button type="button" class="lg-auto-arrow" id="lg-auto-next" title="Bộ phương án sau">›</button>
+							<span class="lg-auto-cnt" id="lg-auto-cnt"></span>
+						</div>
+						<div class="lg-auto-opts">
+							<span class="lg-auto-img" title="Số ô ảnh cho các kiểu rải ảnh">Ảnh <button type="button" id="lg-auto-imgMinus" aria-label="Bớt ảnh">−</button><b id="lg-auto-imgN">3</b><button type="button" id="lg-auto-imgPlus" aria-label="Thêm ảnh">+</button></span>
+							<label class="lg-auto-chk" title="Tô khối theo vai trò (tiêu đề / sapo / ảnh) thay vì chữ mẫu"><input type="checkbox" id="lg-auto-block"> Khối màu</label>
+						</div>
+						<div class="lg-auto-tb" id="lg-auto-textbar">
+							<span class="lg-auto-tb-badge" id="lg-auto-tbBadge">Chữ mẫu</span>
+							<span class="lg-auto-tb-actions">
+								<button type="button" class="lg-auto-tb-btn" id="lg-auto-pullText" title="Đọc các lớp chữ đang có trên artboard để đưa vào bố cục">Lấy từ artboard</button>
+								<button type="button" class="lg-auto-tb-btn" id="lg-auto-clearText" hidden title="Quay lại dùng chữ mẫu">Đặt lại</button>
+							</span>
+						</div>
+						<button type="button" class="lg-auto-apply" id="lg-auto-apply" title="Dựng nguyên bố cục đang xem trước thành các lớp chỉnh sửa được trên artboard">Áp vào artboard</button>
+						<p class="lg-auto-tag" id="lg-auto-tag"></p>
+					</div>
+				</div>
+
+				<footer class="foot">
+					<div id="lg-status" class="status" aria-live="polite"></div>
+					<div class="actions" id="lg-homeActions">
+						<button id="lg-customBtn" type="button" class="ghost wide"><span data-i18n="custom"></span>
+							<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+					</div>
+					<div class="actions" id="lg-editActions" hidden>
+						<button id="lg-saveBtn" type="button" class="ghost icon" title=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg></button>
+						<button id="lg-clearBtn" type="button" class="ghost icon" title=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+						<button id="lg-applyBtn" type="button" class="lg-apply"></button>
+					</div>
+				</footer>
+			</div>
+		</section>
+		<section class="group doc-card" id="doc-card" data-sub-panel="doc" hidden aria-label="Tài liệu và kích thước artboard">
+			<div class="doc-app">
+				<div class="doc-sec-head">
+					<span class="doc-sec-lab">Artboard</span>
+					<span class="doc-ab-count" id="doc-ab-count">0</span>
+					<span class="doc-ab-acts">
+						<button type="button" class="doc-link" id="doc-ab-all">Chọn hết</button>
+						<button type="button" class="doc-link" id="doc-ab-none">Bỏ chọn</button>
+					</span>
+				</div>
+				<div class="doc-ab-list" id="doc-artboards" data-fill="max" data-fill-max="240" role="list" aria-label="Danh sách artboard"></div>
+
+				<div class="doc-block" id="doc-size">
+					<div class="doc-row">
+						<span class="doc-sec-lab">Kích thước</span>
+						<div class="ds-units" id="ds-units" role="radiogroup" aria-label="Đơn vị">
+							<button type="button" class="is-active" data-u="px" role="radio" aria-checked="true">px</button>
+							<button type="button" data-u="mm" role="radio" aria-checked="false">mm</button>
+							<button type="button" data-u="cm" role="radio" aria-checked="false">cm</button>
+							<button type="button" data-u="m" role="radio" aria-checked="false">m</button>
+						</div>
+					</div>
+					<input type="text" class="doc-size-input" id="doc-size-input" placeholder="Nhập hoặc dán: 1080x1350, Bạt 2m4 x 1m2…" aria-label="Kích thước artboard" spellcheck="false">
+					<div class="ds-paste" id="ds-paste" hidden role="listbox" aria-label="Kích thước nhận diện được"></div>
+					<div class="orient-group" id="orient-group" role="group" aria-label="Hướng trang">
+						<button type="button" class="orient-btn" id="orient-portrait" aria-pressed="false" title="Đặt hướng dọc"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2" width="8" height="12" rx="1.2"/></svg><span>Dọc</span></button>
+						<button type="button" class="orient-btn" id="orient-landscape" aria-pressed="false" title="Đặt hướng ngang"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8" rx="1.2"/></svg><span>Ngang</span></button>
+						<button type="button" class="orient-btn" id="orient-square" aria-pressed="false" title="Đặt khổ vuông"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.2"/></svg><span>Vuông</span></button>
+					</div>
+				</div>
+
+				<div class="doc-block" id="color-mode">
+					<div class="doc-row">
+						<span class="doc-sec-lab">Hệ màu tài liệu</span>
+						<div class="doc-cmode" id="color-mode-toggle" role="radiogroup" aria-label="Hệ màu">
+							<button type="button" id="color-mode-rgb" data-space="RGB" role="radio" aria-checked="false">RGB</button>
+							<button type="button" id="color-mode-cmyk" data-space="CMYK" role="radio" aria-checked="false">CMYK</button>
+						</div>
+					</div>
+				</div>
+				<div class="doc-status" id="doc-status" aria-live="polite"></div>
+			</div>
 		</section>
 	</div>
 	<div class="tab-pane" role="tabpanel" data-tab="perspective" hidden>
@@ -445,15 +599,17 @@
 			</svg>
 			<h2 class="support-title">Đồng hành cùng SCCTLM</h2>
 			<p class="support-text">Nếu plugin hữu ích với bạn, hãy góp sức để SCCTLM tiếp tục phát triển.</p>
-			<div class="support-qr">
-				<img class="support-qr-img" src="./img/support-qr.png" alt="Mã QR ủng hộ TPBank">
-				<strong>TRAN THI THUONG</strong>
-				<span>TPBank · 9897.6386.789</span>
-			</div>
-			<div class="support-qr">
-				<img class="support-qr-img" src="./img/support-qr-techcombank.png" alt="Mã QR ủng hộ Techcombank">
-				<strong>NGUYEN HONG DUC</strong>
-				<span>Techcombank · 3886.0510.2002</span>
+			<div class="support-grid">
+				<div class="support-qr">
+					<img class="support-qr-img" src="./img/support-qr.png" alt="Mã QR ủng hộ TPBank">
+					<strong>TRAN THI THUONG</strong>
+					<span>TPBank · 9897.6386.789</span>
+				</div>
+				<div class="support-qr">
+					<img class="support-qr-img" src="./img/support-qr-techcombank.png" alt="Mã QR ủng hộ Techcombank">
+					<strong>NGUYEN HONG DUC</strong>
+					<span>Techcombank · 3886.0510.2002</span>
+				</div>
 			</div>
 			<p class="support-thanks">Cảm ơn bạn đã đồng hành ♡</p>
 		</div>
@@ -485,6 +641,12 @@
 <script type="text/javascript" src="./js/artboard-facebook-album-presets.js"></script>
 <script type="text/javascript" src="./js/artboard-layout.js"></script>
 	<script type="text/javascript" src="./js/artboard-tab.js"></script>
+<script type="text/javascript" src="./js/layout-grid-engine.js"></script>
+<script type="text/javascript" src="./js/layout-sample-text.js"></script>
+<script type="text/javascript" src="./js/layout-auto.js"></script>
+<script type="text/javascript" src="./js/layout-grid.js"></script>
+<script type="text/javascript" src="./js/size-paste.js"></script>
+<script type="text/javascript" src="./js/doc-panel.js"></script>
 <script type="text/javascript" src="./js/perspective-geometry.js"></script>
 <script type="text/javascript" src="./js/perspective-preview.js"></script>
 <script type="text/javascript" src="./js/perspective-tab.js"></script>
@@ -509,6 +671,8 @@
 <script type="text/javascript" src="./js/tab-switcher.js"></script>
 <script type="text/javascript" src="./js/tab-motion.js"></script>
 <script type="text/javascript" src="./js/segment-motion.js"></script>
+<script type="text/javascript" src="./js/subtabs.js"></script>
+<script type="text/javascript" src="./js/fill-height.js"></script>
 <script type="text/javascript" src="./js/section-collapse.js"></script>
 <script type="text/javascript" src="./js/retouch-more-toggle.js"></script>
 <script type="text/javascript" src="./js/before-after-state.js"></script>

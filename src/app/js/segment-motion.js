@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var ROWS = ['.ab2-seg', '.ab2-album-seg', '.ab2-doc', '.persp-segment', '.ef-mode', '.ef-segment'];
+    var ROWS = ['.subtabs', '.ds-units', '.doc-cmode', '.ab2-seg', '.ab2-album-seg', '.ab2-doc', '.persp-segment', '.ef-mode', '.ef-segment'];
     var placers = [];
 
     function buttonsOf(row) {
