@@ -443,5 +443,163 @@ $._ext_LAYOUTGRID = {
             app.displayDialogs = oldDialogs;
         }
         return this.toJson(this._result);
+    },
+
+    collectTextInContainer: function (container, out) {
+        var i, lyr, txt, sz;
+        for (i = 0; i < container.artLayers.length; i += 1) {
+            lyr = container.artLayers[i];
+            if (!lyr.visible || lyr.kind !== LayerKind.TEXT) continue;
+            try {
+                txt = String(lyr.textItem.contents || '').replace(/^\s+|\s+$/g, '');
+                if (!txt) continue;
+                sz = 12;
+                try { sz = lyr.textItem.size.as('pt'); } catch (e) {}
+                out.push({ text: txt, size: sz });
+            } catch (e) {}
+        }
+        for (i = 0; i < container.layerSets.length; i += 1) {
+            if (!container.layerSets[i].visible) continue;
+            this.collectTextInContainer(container.layerSets[i], out);
+        }
+    },
+
+    readText: function (payload) {
+        if (!app.documents.length) return this.toJson({ ok: false, reason: 'nodoc' });
+        var doc = app.activeDocument;
+        var abId = payload && payload.artboardId ? payload.artboardId : this.activeArtboardId(doc);
+        var container = this.findArtboardSet(doc, abId) || doc;
+        var found = [];
+        this.collectTextInContainer(container, found);
+        if (!found.length) return this.toJson({ ok: false, reason: 'notext' });
+        found.sort(function (a, b) { return b.size - a.size; });
+        return this.toJson({
+            ok: true,
+            title: found[0].text,
+            sapo: found.length > 1 ? found[1].text : found[0].text,
+            caption: found.length > 2 ? found[2].text : '',
+            count: found.length
+        });
+    },
+
+    selectionSize: function () {
+        if (!app.documents.length) return this.toJson({ ok: false, reason: 'nodoc' });
+        var doc = app.activeDocument;
+        var oldUnits = app.preferences.rulerUnits;
+        app.preferences.rulerUnits = Units.PIXELS;
+        try {
+            var b;
+            try {
+                b = doc.selection.bounds;
+                var sw = b[2].as('px') - b[0].as('px');
+                var sh = b[3].as('px') - b[1].as('px');
+                if (sw > 0 && sh > 0) return this.toJson({ ok: true, w: Math.round(sw), h: Math.round(sh), source: 'selection' });
+            } catch (e) {}
+            try {
+                if (doc.activeLayer) {
+                    b = doc.activeLayer.bounds;
+                    var lw = b[2].as('px') - b[0].as('px');
+                    var lh = b[3].as('px') - b[1].as('px');
+                    if (lw > 0 && lh > 0) return this.toJson({ ok: true, w: Math.round(lw), h: Math.round(lh), source: 'layer' });
+                }
+            } catch (e) {}
+            return this.toJson({ ok: false, reason: 'nosel' });
+        } finally {
+            app.preferences.rulerUnits = oldUnits;
+        }
+    },
+
+    editArtboardRect: function (layerId, left, top, right, bottom) {
+        var selRef = new ActionReference();
+        selRef.putIdentifier(charIDToTypeID('Lyr '), layerId);
+        var selDesc = new ActionDescriptor();
+        selDesc.putReference(charIDToTypeID('null'), selRef);
+        selDesc.putBoolean(charIDToTypeID('MkVs'), false);
+        executeAction(charIDToTypeID('slct'), selDesc, DialogModes.NO);
+
+        var rect = new ActionDescriptor();
+        rect.putDouble(stringIDToTypeID('top'), top);
+        rect.putDouble(stringIDToTypeID('left'), left);
+        rect.putDouble(stringIDToTypeID('bottom'), bottom);
+        rect.putDouble(stringIDToTypeID('right'), right);
+        var abObj = new ActionDescriptor();
+        abObj.putObject(stringIDToTypeID('artboardRect'), stringIDToTypeID('classFloatRect'), rect);
+        var targetRef = new ActionReference();
+        targetRef.putEnumerated(charIDToTypeID('Lyr '), charIDToTypeID('Ordn'), charIDToTypeID('Trgt'));
+        var desc = new ActionDescriptor();
+        desc.putReference(charIDToTypeID('null'), targetRef);
+        desc.putObject(stringIDToTypeID('artboard'), stringIDToTypeID('artboard'), abObj);
+        executeAction(stringIDToTypeID('editArtboardEvent'), desc, DialogModes.NO);
+    },
+
+    _runResizeArtboards: function () {
+        var self = $._ext_LAYOUTGRID;
+        var doc = app.activeDocument;
+        var job = self._resizeJob || {};
+        var items = job.items;
+        var i, it, ls, r, nw, nh, count = 0;
+        if (!items || !items.length) {
+            items = [];
+            var ids = job.ids || [];
+            for (i = 0; i < ids.length; i += 1) {
+                items.push({ id: ids[i], widthPx: job.widthPx, heightPx: job.heightPx, swap: !!job.swap });
+            }
+        }
+        for (i = 0; i < items.length; i += 1) {
+            it = items[i];
+            if (!it.id) {
+                var cw = doc.width.as('px'), ch = doc.height.as('px');
+                nw = it.swap ? ch : Math.max(1, it.widthPx || cw);
+                nh = it.swap ? cw : Math.max(1, it.heightPx || ch);
+                doc.resizeCanvas(UnitValue(nw, 'px'), UnitValue(nh, 'px'), AnchorPosition.TOPLEFT);
+                count += 1;
+                break;
+            }
+            ls = self.findArtboardSet(doc, it.id);
+            if (!ls) continue;
+            r = self.artboardRect(ls);
+            if (!r) continue;
+            nw = it.swap ? (r.bottom - r.top) : Math.max(1, it.widthPx || (r.right - r.left));
+            nh = it.swap ? (r.right - r.left) : Math.max(1, it.heightPx || (r.bottom - r.top));
+            self.editArtboardRect(ls.id, r.left, r.top, r.left + nw, r.top + nh);
+            count += 1;
+        }
+        self._result = count > 0 ? { ok: true, count: count } : { ok: false, reason: 'notfound' };
+    },
+
+    resizeArtboards: function (job) {
+        if (!app.documents.length) return this.toJson({ ok: false, reason: 'nodoc' });
+        var oldUnits = app.preferences.rulerUnits;
+        var oldDialogs = app.displayDialogs;
+        app.preferences.rulerUnits = Units.PIXELS;
+        app.displayDialogs = DialogModes.NO;
+        this._resizeJob = job || {};
+        this._result = { ok: false, reason: 'error' };
+        try {
+            app.activeDocument.suspendHistory('SCCTLM Doi kich thuoc artboard', '$._ext_LAYOUTGRID._runResizeArtboards()');
+        } catch (e) {
+            this._result = { ok: false, reason: 'error' };
+        } finally {
+            app.preferences.rulerUnits = oldUnits;
+            app.displayDialogs = oldDialogs;
+        }
+        return this.toJson(this._result);
+    },
+
+    setColorSpace: function (payload) {
+        if (!app.documents.length) return this.toJson({ ok: false, reason: 'nodoc' });
+        var space = payload && payload.space;
+        if (space !== 'RGB' && space !== 'CMYK') return this.toJson({ ok: false, reason: 'invalid' });
+        var doc = app.activeDocument;
+        var oldDialogs = app.displayDialogs;
+        app.displayDialogs = DialogModes.NO;
+        try {
+            doc.changeMode(space === 'CMYK' ? ChangeMode.CMYK : ChangeMode.RGB);
+            return this.toJson({ ok: true, rgb: doc.mode !== DocumentMode.CMYK });
+        } catch (e) {
+            return this.toJson({ ok: false, reason: 'error' });
+        } finally {
+            app.displayDialogs = oldDialogs;
+        }
     }
 };

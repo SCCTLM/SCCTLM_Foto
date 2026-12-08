@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/button-icons.css" type="text/css">
     <link rel="stylesheet" href="css/artboard.css" type="text/css">
     <link rel="stylesheet" href="css/layout-grid.css" type="text/css">
+    <link rel="stylesheet" href="css/doc-panel.css" type="text/css">
     <link rel="stylesheet" href="css/perspective.css" type="text/css">
     <link rel="stylesheet" href="css/exif-frame.css" type="text/css">
     <link rel="stylesheet" href="css/color-presets.css" type="text/css">
@@ -125,6 +126,7 @@
 		<div class="subtabs" data-subtabs="artboard" role="tablist" aria-label="Mục Artboard">
 			<button type="button" class="is-active" role="tab" data-sub="create" aria-selected="true">Tạo mới</button>
 			<button type="button" role="tab" data-sub="grid" aria-selected="false">Lưới</button>
+			<button type="button" role="tab" data-sub="doc" aria-selected="false">Tài liệu</button>
 		</div>
 		<section class="group ab2-card" id="ab2-card" data-sub-panel="create" aria-label="Tạo artboard">
 			<div class="ab2-head">
@@ -180,6 +182,7 @@
 					<div class="ab2-val-box ab2-size"><input type="number" id="ab2-h" class="ab2-val-input" min="1" max="20000" step="1" value="1080" aria-label="Cao"><span class="ab2-unit">H</span></div>
 					<button type="button" class="ab2-pill" id="ab2-lock" aria-pressed="false" title="Khoá tỉ lệ khi kéo / nhập">Khoá</button>
 				</div>
+				<button type="button" class="ab2-fit-btn" id="ab2-fit" title="Lấy kích thước vùng chọn (hoặc layer đang chọn) trong Photoshop">Lấy khổ vùng chọn</button>
 			</div>
 			<div class="slider-row ab2-row">
 				<span class="ab2-label">Số lượng</span>
@@ -278,6 +281,13 @@
 							<span class="lg-auto-img" title="Số ô ảnh cho các kiểu rải ảnh">Ảnh <button type="button" id="lg-auto-imgMinus" aria-label="Bớt ảnh">−</button><b id="lg-auto-imgN">3</b><button type="button" id="lg-auto-imgPlus" aria-label="Thêm ảnh">+</button></span>
 							<label class="lg-auto-chk" title="Tô khối theo vai trò (tiêu đề / sapo / ảnh) thay vì chữ mẫu"><input type="checkbox" id="lg-auto-block"> Khối màu</label>
 						</div>
+						<div class="lg-auto-tb" id="lg-auto-textbar">
+							<span class="lg-auto-tb-badge" id="lg-auto-tbBadge">Chữ mẫu</span>
+							<span class="lg-auto-tb-actions">
+								<button type="button" class="lg-auto-tb-btn" id="lg-auto-pullText" title="Đọc các lớp chữ đang có trên artboard để đưa vào bố cục">Lấy từ artboard</button>
+								<button type="button" class="lg-auto-tb-btn" id="lg-auto-clearText" hidden title="Quay lại dùng chữ mẫu">Đặt lại</button>
+							</span>
+						</div>
 						<button type="button" class="lg-auto-apply" id="lg-auto-apply" title="Dựng nguyên bố cục đang xem trước thành các lớp chỉnh sửa được trên artboard">Áp vào artboard</button>
 						<p class="lg-auto-tag" id="lg-auto-tag"></p>
 					</div>
@@ -295,6 +305,49 @@
 						<button id="lg-applyBtn" type="button" class="lg-apply"></button>
 					</div>
 				</footer>
+			</div>
+		</section>
+		<section class="group doc-card" id="doc-card" data-sub-panel="doc" hidden aria-label="Tài liệu và kích thước artboard">
+			<div class="doc-app">
+				<div class="doc-sec-head">
+					<span class="doc-sec-lab">Artboard</span>
+					<span class="doc-ab-count" id="doc-ab-count">0</span>
+					<span class="doc-ab-acts">
+						<button type="button" class="doc-link" id="doc-ab-all">Chọn hết</button>
+						<button type="button" class="doc-link" id="doc-ab-none">Bỏ chọn</button>
+					</span>
+				</div>
+				<div class="doc-ab-list" id="doc-artboards" data-fill="max" data-fill-max="240" role="list" aria-label="Danh sách artboard"></div>
+
+				<div class="doc-block" id="doc-size">
+					<div class="doc-row">
+						<span class="doc-sec-lab">Kích thước</span>
+						<div class="ds-units" id="ds-units" role="radiogroup" aria-label="Đơn vị">
+							<button type="button" class="is-active" data-u="px" role="radio" aria-checked="true">px</button>
+							<button type="button" data-u="mm" role="radio" aria-checked="false">mm</button>
+							<button type="button" data-u="cm" role="radio" aria-checked="false">cm</button>
+							<button type="button" data-u="m" role="radio" aria-checked="false">m</button>
+						</div>
+					</div>
+					<input type="text" class="doc-size-input" id="doc-size-input" placeholder="Nhập hoặc dán: 1080x1350, Bạt 2m4 x 1m2…" aria-label="Kích thước artboard" spellcheck="false">
+					<div class="ds-paste" id="ds-paste" hidden role="listbox" aria-label="Kích thước nhận diện được"></div>
+					<div class="orient-group" id="orient-group" role="group" aria-label="Hướng trang">
+						<button type="button" class="orient-btn" id="orient-portrait" aria-pressed="false" title="Đặt hướng dọc"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2" width="8" height="12" rx="1.2"/></svg><span>Dọc</span></button>
+						<button type="button" class="orient-btn" id="orient-landscape" aria-pressed="false" title="Đặt hướng ngang"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8" rx="1.2"/></svg><span>Ngang</span></button>
+						<button type="button" class="orient-btn" id="orient-square" aria-pressed="false" title="Đặt khổ vuông"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.2"/></svg><span>Vuông</span></button>
+					</div>
+				</div>
+
+				<div class="doc-block" id="color-mode">
+					<div class="doc-row">
+						<span class="doc-sec-lab">Hệ màu tài liệu</span>
+						<div class="doc-cmode" id="color-mode-toggle" role="radiogroup" aria-label="Hệ màu">
+							<button type="button" id="color-mode-rgb" data-space="RGB" role="radio" aria-checked="false">RGB</button>
+							<button type="button" id="color-mode-cmyk" data-space="CMYK" role="radio" aria-checked="false">CMYK</button>
+						</div>
+					</div>
+				</div>
+				<div class="doc-status" id="doc-status" aria-live="polite"></div>
 			</div>
 		</section>
 	</div>
@@ -592,6 +645,8 @@
 <script type="text/javascript" src="./js/layout-sample-text.js"></script>
 <script type="text/javascript" src="./js/layout-auto.js"></script>
 <script type="text/javascript" src="./js/layout-grid.js"></script>
+<script type="text/javascript" src="./js/size-paste.js"></script>
+<script type="text/javascript" src="./js/doc-panel.js"></script>
 <script type="text/javascript" src="./js/perspective-geometry.js"></script>
 <script type="text/javascript" src="./js/perspective-preview.js"></script>
 <script type="text/javascript" src="./js/perspective-tab.js"></script>

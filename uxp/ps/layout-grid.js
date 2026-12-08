@@ -373,6 +373,116 @@ async function run(actionName, payload) {
         return JSON.stringify({ ok: true, layers: count });
     }
 
+    if (actionName === 'readText') {
+        const { list, active } = await getArtboardInfo(doc, action);
+        const abId = (payload && payload.artboardId) || (list[active] && list[active].id) || 0;
+        const targetAb = abId ? (doc.layers || []).find((l) => l.id === abId) : null;
+        const roots = targetAb && targetAb.layers ? targetAb.layers : (doc.layers || []);
+        const found = [];
+        const walk = (layers) => {
+            for (const l of (layers || [])) {
+                if (!l || l.visible === false) continue;
+                try {
+                    if (l.kind === 'text' && l.textItem && l.textItem.contents) {
+                        const txt = String(l.textItem.contents).trim();
+                        let sz = 12;
+                        try { sz = (l.textItem.characterStyle && l.textItem.characterStyle.size) || 12; } catch (e) {}
+                        if (txt) found.push({ text: txt, size: sz });
+                    }
+                } catch (e) {}
+                if (l.layers && l.layers.length) walk(l.layers);
+            }
+        };
+        walk(roots);
+        if (!found.length) return JSON.stringify({ ok: false, reason: 'notext' });
+        found.sort((a, b) => b.size - a.size);
+        return JSON.stringify({
+            ok: true,
+            title: found[0].text,
+            sapo: found.length > 1 ? found[1].text : found[0].text,
+            caption: found.length > 2 ? found[2].text : '',
+            count: found.length
+        });
+    }
+
+    if (actionName === 'selectionSize') {
+        try {
+            const sb = doc.selection && doc.selection.bounds;
+            if (sb && sb.width > 0 && sb.height > 0) {
+                return JSON.stringify({ ok: true, w: Math.round(sb.width), h: Math.round(sb.height), source: 'selection' });
+            }
+        } catch (e) {}
+        const active = doc.activeLayers && doc.activeLayers[0];
+        if (active && active.bounds && active.bounds.width > 0 && active.bounds.height > 0) {
+            return JSON.stringify({ ok: true, w: Math.round(active.bounds.width), h: Math.round(active.bounds.height), source: 'layer' });
+        }
+        return JSON.stringify({ ok: false, reason: 'nosel' });
+    }
+
+    if (actionName === 'resizeArtboards') {
+        const job = payload || {};
+        const items = Array.isArray(job.items) && job.items.length
+            ? job.items
+            : (Array.isArray(job.ids) ? job.ids.map((id) => ({ id, widthPx: job.widthPx, heightPx: job.heightPx, swap: !!job.swap })) : []);
+        let count = 0;
+        let errMsg = '';
+        await core.executeAsModal(async (ctx) => withHistory(ctx, doc, 'SCCTLM Đổi kích thước artboard', async () => {
+            const { list } = await getArtboardInfo(doc, action);
+            for (const it of items) {
+                if (!it.id) {
+                    const nw = it.swap ? doc.height : Math.max(1, it.widthPx || doc.width);
+                    const nh = it.swap ? doc.width : Math.max(1, it.heightPx || doc.height);
+                    await doc.resizeCanvas(nw, nh, constants && constants.AnchorPosition ? constants.AnchorPosition.TOPLEFT : undefined);
+                    count += 1;
+                    break;
+                }
+                const ab = list.find((a) => a.id === it.id);
+                if (!ab) continue;
+                const nw = it.swap ? ab.h : Math.max(1, it.widthPx || ab.w);
+                const nh = it.swap ? ab.w : Math.max(1, it.heightPx || ab.h);
+                const res = await action.batchPlay([
+                    { _obj: 'select', _target: [{ _ref: 'layer', _id: it.id }], makeVisible: false, _options: { dialogOptions: 'dontDisplay' } },
+                    {
+                        _obj: 'editArtboardEvent',
+                        _target: [{ _ref: 'layer', _enum: 'ordinal', _value: 'targetEnum' }],
+                        artboard: {
+                            _obj: 'artboard',
+                            artboardRect: { _obj: 'classFloatRect', top: ab.t, left: ab.l, bottom: ab.t + nh, right: ab.l + nw }
+                        },
+                        _options: { dialogOptions: 'dontDisplay' }
+                    }
+                ], {});
+                const bad = Array.isArray(res) && res.find((r) => r && (r._obj === 'error' || r.message));
+                if (bad) { errMsg = bad.message || 'error'; break; }
+                count += 1;
+            }
+        }), { commandName: 'SCCTLM Đổi kích thước artboard' });
+        if (errMsg) return JSON.stringify({ ok: false, reason: 'error', raw: errMsg });
+        return JSON.stringify(count > 0 ? { ok: true, count } : { ok: false, reason: 'notfound' });
+    }
+
+    if (actionName === 'setColorSpace') {
+        const space = payload && payload.space;
+        if (space !== 'RGB' && space !== 'CMYK') return JSON.stringify({ ok: false, reason: 'invalid' });
+        const curMode = String(doc.mode || '').toLowerCase();
+        const curIsCmyk = curMode.includes('cmyk');
+        if ((space === 'CMYK' && curIsCmyk) || (space === 'RGB' && !curIsCmyk && curMode.includes('rgb'))) {
+            return JSON.stringify({ ok: true, rgb: !curIsCmyk });
+        }
+        let errMsg = '';
+        await core.executeAsModal(async () => {
+            const res = await action.batchPlay([{
+                _obj: 'convertMode',
+                to: { _class: space === 'CMYK' ? 'CMYKColorMode' : 'RGBColorMode' },
+                _options: { dialogOptions: 'dontDisplay' }
+            }], {});
+            const bad = Array.isArray(res) && res.find((r) => r && (r._obj === 'error' || r.message));
+            if (bad) errMsg = bad.message || 'error';
+        }, { commandName: 'SCCTLM Đổi hệ màu' });
+        if (errMsg) return JSON.stringify({ ok: false, reason: 'error', raw: errMsg });
+        return JSON.stringify({ ok: true, rgb: !String(doc.mode || '').toLowerCase().includes('cmyk') });
+    }
+
     return JSON.stringify({ ok: false, reason: 'invalid_action' });
 }
 

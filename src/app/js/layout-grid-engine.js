@@ -12,7 +12,10 @@
     var PHI = 0.6180339887;
     var EPS = 0.001;
     var MAX_LINES = 2000;
-    var VALID_ACTIONS = { info: 1, apply: 1, clear: 1, applyLayout: 1 };
+    var VALID_ACTIONS = {
+        info: 1, apply: 1, clear: 1, applyLayout: 1,
+        readText: 1, selectionSize: 1, resizeArtboards: 1, setColorSpace: 1
+    };
 
     function normDpi(dpi) {
         var d = +dpi;
@@ -190,6 +193,19 @@
         if (action === 'applyLayout') {
             if (!payload || typeof payload !== 'object' || !Array.isArray(payload.blocks) || !payload.blocks.length || payload.blocks.length > 80) {
                 return { ok: false, error: 'Invalid layout payload' };
+            }
+            return { ok: true };
+        }
+        if (action === 'resizeArtboards') {
+            if (!payload || typeof payload !== 'object') return { ok: false, error: 'Invalid resize payload' };
+            var hasIds = Array.isArray(payload.ids) && payload.ids.length > 0 && payload.ids.length <= 50;
+            var hasItems = Array.isArray(payload.items) && payload.items.length > 0 && payload.items.length <= 50;
+            if (!hasIds && !hasItems) return { ok: false, error: 'Invalid resize payload' };
+            return { ok: true };
+        }
+        if (action === 'setColorSpace') {
+            if (!payload || (payload.space !== 'RGB' && payload.space !== 'CMYK')) {
+                return { ok: false, error: 'Invalid color space' };
             }
             return { ok: true };
         }

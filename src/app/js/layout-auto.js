@@ -316,6 +316,7 @@
         imgs: saved.imgs === undefined ? 3 : saved.imgs,
         ws: 15,
         block: !!saved.block,
+        customText: saved.customText && saved.customText.title ? saved.customText : null,
         seed: (Date.now() % 100000) + 1,
         sets: [],
         setIdx: -1,
@@ -325,7 +326,11 @@
     };
     ARCH.forEach(function (a) { A.on[a.id] = true; });
     var STYLE = { free: { img: null }, image: { img: 0.6 }, balance: { img: 0.4 }, text: { img: 0.05 } };
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify({ open: A.open, style: A.style, imgs: A.imgs, block: A.block })); } catch (e) {} }
+    function persist() { try { localStorage.setItem(KEY, JSON.stringify({ open: A.open, style: A.style, imgs: A.imgs, block: A.block, customText: A.customText })); } catch (e) {} }
+    function activeText() {
+        if (A.customText) return A.customText;
+        return (A.sets[A.setIdx] && A.sets[A.setIdx].text) || TEXT;
+    }
 
     function pickArchs(n) {
         var list = ARCH.filter(function (a) { return A.on[a.id]; });
@@ -432,7 +437,7 @@
 
     function drawInto(parent, g, lay, big, mode) {
         W = 595; PH = g.H; LEAD = Math.max(8, Math.min(16, g.rowH / 3));
-        TEXT = (A.sets[A.setIdx] && A.sets[A.setIdx].text) || TEXT;
+        TEXT = activeText();
         var grp = el('g', { transform: 'scale(' + g.k + ')', 'class': 'lg-auto-layer' }, parent);
         drawLayout(grp, g, lay, big, mode);
         return grp;
@@ -482,7 +487,10 @@
         $('cnt').textContent = A.sets.length ? (A.setIdx + 1) + '/' + A.sets.length : '';
         $('prev').disabled = A.setIdx <= 0;
         $('next').disabled = A.setIdx >= A.sets.length - 1;
-        $('tag').textContent = set && set.text ? 'Chữ mẫu: ' + set.text.groupName + ' · “' + set.text.title + '”' : '';
+        var curTxt = activeText();
+        $('tag').textContent = curTxt && curTxt.title ? ((A.customText ? 'Từ artboard: ' : ('Chữ mẫu: ' + curTxt.groupName + ' · ')) + '“' + curTxt.title + '”') : '';
+        if ($('tbBadge')) $('tbBadge').textContent = A.customText ? 'Từ artboard' : 'Chữ mẫu';
+        if ($('clearText')) $('clearText').hidden = !A.customText;
         var applyBtn = $('apply');
         if (applyBtn) applyBtn.disabled = !(last && set);
         if (A.open) thumbs();
@@ -507,7 +515,7 @@
         if (!last || !A.sets.length) return null;
         var set = A.sets[A.setIdx];
         var g = moduleGrid(last);
-        return exportBlocks(g, set[A.pick], set.text, A.block);
+        return exportBlocks(g, set[A.pick], activeText(), A.block);
     };
 
     document.addEventListener('layoutgrid-drawn', function (e) {
@@ -533,6 +541,23 @@
     $('dice').onclick = function () { rollDice(); regen(); };
     $('prev').onclick = function () { if (A.setIdx > 0) { A.setIdx -= 1; A.pick = 0; render(); } };
     $('next').onclick = function () { if (A.setIdx < A.sets.length - 1) { A.setIdx += 1; A.pick = 0; render(); } };
+    function pullArtboardText() {
+        if (!root.scctlmFotoLayoutGrid) return;
+        var payload = last && last.ab ? { artboardId: last.ab.id || 0 } : null;
+        root.scctlmFotoLayoutGrid('readText', payload, function (reply) {
+            var r = reply;
+            if (typeof reply === 'string') { try { r = JSON.parse(reply); } catch (e) { r = null; } }
+            if (r && r.ok && r.title) {
+                A.customText = { group: 'artboard', groupName: 'Artboard', title: r.title, sapo: r.sapo || r.title, caption: r.caption || '' };
+                persist();
+                render();
+            } else if (root.scctlmFotoStatus) {
+                root.scctlmFotoStatus('Không tìm thấy lớp chữ nào trên artboard đang chọn.', true);
+            }
+        });
+    }
+    if ($('pullText')) $('pullText').onclick = pullArtboardText;
+    if ($('clearText')) $('clearText').onclick = function () { A.customText = null; persist(); render(); };
     if ($('apply')) {
         $('apply').onclick = function () {
             var exp = api.getCurrentExport();

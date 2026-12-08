@@ -192,9 +192,9 @@
         var finish = typeof done === 'function' ? done : function () {};
         var check = window.GridEngine && window.GridEngine.validateAction
             ? window.GridEngine.validateAction(action, payload)
-            : { ok: /^(info|apply|clear|applyLayout)$/.test(String(action || '')) };
+            : { ok: /^(info|apply|clear|applyLayout|readText|selectionSize|resizeArtboards|setColorSpace)$/.test(String(action || '')) };
         if (!check.ok) { finish({ ok: false, reason: 'invalid' }); return; }
-        var isMut = action !== 'info';
+        var isMut = action !== 'info' && action !== 'readText' && action !== 'selectionSize';
         if (window.scctlmFotoHost && window.scctlmFotoHost.isUxp) {
             if (isMut && busy) { finish({ ok: false, reason: 'busy' }); return; }
             if (isMut) busy = true;
@@ -440,6 +440,7 @@
         if (window.scctlmFotoInitExplore) window.scctlmFotoInitExplore();
         if (window.scctlmFotoInitArtboard) window.scctlmFotoInitArtboard();
         if (window.scctlmFotoInitLayoutGrid) window.scctlmFotoInitLayoutGrid();
+        if (window.scctlmFotoInitDocPanel) window.scctlmFotoInitDocPanel();
         if (window.scctlmFotoInitPerspective) window.scctlmFotoInitPerspective();
         if (window.scctlmFotoInitFrame) window.scctlmFotoInitFrame();
         if (window.scctlmFotoInitWm) window.scctlmFotoInitWm();
