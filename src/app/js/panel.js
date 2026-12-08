@@ -502,7 +502,7 @@
         } catch (e) { /* ignore */ }
     }
     if (window.scctlmFotoHost && window.scctlmFotoHost.isUxp) {
-        window.scctlmFotoHost.ready(function () { ready = true; });
+        window.scctlmFotoHost.ready(function () { ready = true; signalReady(); });
     } else if (!base) {
         notify('SCCTLM_Foto', 'Không xác định được thư mục panel.\nHãy cài lại bằng bộ cài SCCTLM_Foto.');
     } else {

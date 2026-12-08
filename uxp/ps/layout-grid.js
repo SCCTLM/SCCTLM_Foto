@@ -278,6 +278,9 @@ async function run(actionName, payload) {
                 _options: { dialogOptions: 'dontDisplay' }
             }], {});
             const groupLayer = doc.activeLayers && doc.activeLayers[0];
+            if (targetAb && groupLayer && groupLayer.parent !== targetAb && constants && constants.ElementPlacement) {
+                try { groupLayer.move(targetAb, constants.ElementPlacement.PLACEINSIDE); } catch (e) {}
+            }
             const moveIntoGroup = async () => {
                 const created = doc.activeLayers && doc.activeLayers[0];
                 if (created && groupLayer && created.id !== groupLayer.id && created.parent !== groupLayer && constants && constants.ElementPlacement) {
